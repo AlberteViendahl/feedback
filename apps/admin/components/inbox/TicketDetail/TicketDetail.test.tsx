@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { getCategory } from "@/lib/categories/state";
 import { STANDARD_REPLY } from "@/lib/inbox/state";
 import { mockCategories } from "@/lib/mock-categories";
+import { mockPlatforms } from "@/lib/mock-platforms";
+import { getPlatform } from "@/lib/platforms/lookup";
 import { at, makeTicket } from "@/lib/inbox/test-fixtures";
 import type { Ticket } from "@/lib/types";
 import { TicketDetail } from "./TicketDetail";
@@ -20,6 +22,7 @@ function renderDetail(shown: Ticket | null) {
     <TicketDetail
       ticket={shown}
       category={shown ? getCategory(mockCategories, shown.category) : undefined}
+      platform={shown ? getPlatform(mockPlatforms, shown.platformId) : undefined}
       replyDraft={STANDARD_REPLY}
       notice={null}
       onReplyDraftChange={vi.fn()}

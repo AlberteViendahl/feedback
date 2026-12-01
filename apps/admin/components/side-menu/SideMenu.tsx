@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons/Icon";
-import { PLATFORM_LABELS } from "@/lib/platforms";
+import { sortPlatforms } from "@/lib/platforms/lookup";
+import { usePlatformsStore } from "@/lib/platforms/store";
 import { SETTINGS_HREF, getActiveHref, getMenuHrefs, platformHref } from "@/lib/side-menu/active-href";
 import { getNewCounts } from "@/lib/tickets/counts";
 import { useTicketsStore } from "@/lib/tickets/store";
@@ -18,13 +19,18 @@ type SideMenuProps = {
   activeHref?: string | null;
 };
 
-const PLATFORM_ICONS: Record<Platform, { circle: IconName; glyph: IconName }> = {
+type PlatformIconNames = { circle: IconName; glyph: IconName };
+
+// Only the two designed platforms have their own icons, keyed by slug. Any other platform gets
+// the GEOtracking look until platforms have an icon of their own.
+const PLATFORM_ICONS: Record<string, PlatformIconNames | undefined> = {
   geotracking: { circle: "platform-geotracking", glyph: "nav-globe" },
   simpleserp: { circle: "platform-simpleserp", glyph: "nav-search" },
 };
+const DEFAULT_PLATFORM_ICON: PlatformIconNames = { circle: "platform-geotracking", glyph: "nav-globe" };
 
 function PlatformIcon({ platform }: { platform: Platform }) {
-  const { circle, glyph } = PLATFORM_ICONS[platform];
+  const { circle, glyph } = PLATFORM_ICONS[platform.slug] ?? DEFAULT_PLATFORM_ICON;
   return (
     <span className="icon-stack" aria-hidden="true">
       <Icon name={circle} />
@@ -37,8 +43,9 @@ function PlatformIcon({ platform }: { platform: Platform }) {
 export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
   // Hooks must run before the early return below (React's rules of hooks).
   const tickets = useTicketsStore((state) => state.tickets);
+  const platforms = usePlatformsStore((state) => state.platforms);
   if (activeHref === undefined) return <SideMenuAtCurrentUrl workspace={workspace} user={user} />;
-  const counts = getNewCounts(tickets);
+  const counts = getNewCounts(tickets, platforms);
 
   return (
     <nav aria-label="Hovedmenu" className="side-menu">
@@ -57,13 +64,13 @@ export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
 
         <p className="text-overline side-menu__section-label">Platforme</p>
         <div className="side-menu__platforms">
-          {workspace.platforms.map((platform) => (
+          {sortPlatforms(platforms).map((platform) => (
             <NavItem
-              key={platform}
+              key={platform._id}
               href={platformHref(platform)}
-              label={PLATFORM_LABELS[platform]}
+              label={platform.name}
               icon={<PlatformIcon platform={platform} />}
-              count={counts.byPlatform[platform]}
+              count={counts.byPlatform[platform._id]}
               isActive={activeHref === platformHref(platform)}
             />
           ))}
@@ -88,6 +95,7 @@ export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
 // own component that the layout wraps in <Suspense> (spec 002, research R5).
 function SideMenuAtCurrentUrl({ workspace, user }: Omit<SideMenuProps, "activeHref">) {
   const pathname = usePathname();
-  const activeHref = getActiveHref(pathname, getMenuHrefs(workspace.platforms));
+  const platforms = usePlatformsStore((state) => state.platforms);
+  const activeHref = getActiveHref(pathname, getMenuHrefs(platforms));
   return <SideMenu workspace={workspace} user={user} activeHref={activeHref} />;
 }

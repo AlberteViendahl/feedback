@@ -10,7 +10,6 @@ import { SideMenu } from "./SideMenu";
 const workspace: Workspace = {
   _id: "ws",
   name: "Organic Growth",
-  platforms: ["geotracking", "simpleserp"],
 };
 const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
 

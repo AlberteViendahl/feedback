@@ -1,38 +1,38 @@
 import { describe, expect, it } from "vitest";
 import { makeTicket } from "@/lib/inbox/test-fixtures";
-import type { Ticket, Platform } from "@/lib/types";
+import { mockPlatforms } from "@/lib/mock-platforms";
+import type { Platform, Ticket } from "@/lib/types";
 import { formatNewCount, getNewCounts } from "./counts";
 
-function ticket(id: string, platform: Platform, isRead: boolean): Ticket {
-  const base = makeTicket({ _id: id, isRead });
-  return { ...base, context: { ...base.context, platform } };
+function ticket(id: string, platformId: Platform["_id"], isRead: boolean): Ticket {
+  return makeTicket({ _id: id, platformId, isRead });
 }
 
 describe("getNewCounts", () => {
   it("counts unread tickets per platform and in total", () => {
     const tickets = [
-      ticket("a", "geotracking", false),
-      ticket("b", "geotracking", false),
-      ticket("c", "geotracking", true),
-      ticket("d", "simpleserp", false),
+      ticket("a", "pl_geotracking", false),
+      ticket("b", "pl_geotracking", false),
+      ticket("c", "pl_geotracking", true),
+      ticket("d", "pl_simpleserp", false),
     ];
-    expect(getNewCounts(tickets)).toEqual({
+    expect(getNewCounts(tickets, mockPlatforms)).toEqual({
       total: 3,
-      byPlatform: { geotracking: 2, simpleserp: 1 },
+      byPlatform: { pl_geotracking: 2, pl_simpleserp: 1 },
     });
   });
 
   it("includes every platform, with 0 when it has no new tickets", () => {
-    expect(getNewCounts([ticket("a", "simpleserp", false)]).byPlatform).toEqual({
-      geotracking: 0,
-      simpleserp: 1,
+    expect(getNewCounts([ticket("a", "pl_simpleserp", false)], mockPlatforms).byPlatform).toEqual({
+      pl_geotracking: 0,
+      pl_simpleserp: 1,
     });
   });
 
   it("is all zero when everything has been opened", () => {
-    expect(getNewCounts([ticket("a", "geotracking", true)])).toEqual({
+    expect(getNewCounts([ticket("a", "pl_geotracking", true)], mockPlatforms)).toEqual({
       total: 0,
-      byPlatform: { geotracking: 0, simpleserp: 0 },
+      byPlatform: { pl_geotracking: 0, pl_simpleserp: 0 },
     });
   });
 });

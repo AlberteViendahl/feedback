@@ -3,7 +3,7 @@ import type { Platform } from "@/lib/types";
 export const SETTINGS_HREF = "/settings";
 
 export function platformHref(platform: Platform): string {
-  return `/platforms/${platform}`;
+  return `/platforms/${platform.slug}`;
 }
 
 /** Every page the menu links to, in menu order. */

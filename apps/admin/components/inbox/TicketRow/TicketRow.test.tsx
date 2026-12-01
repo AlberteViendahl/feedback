@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { getCategory } from "@/lib/categories/state";
 import { at, makeTicket } from "@/lib/inbox/test-fixtures";
 import { mockCategories } from "@/lib/mock-categories";
+import { mockPlatforms } from "@/lib/mock-platforms";
+import { getPlatform } from "@/lib/platforms/lookup";
 import type { Category } from "@/lib/types";
 import { TicketRow } from "./TicketRow";
 
@@ -26,6 +28,7 @@ function renderRow(props: Partial<Parameters<typeof TicketRow>[0]> = {}) {
     <TicketRow
       ticket={shown}
       category={getCategory(mockCategories, shown.category)}
+      platform={getPlatform(mockPlatforms, shown.platformId)}
       isSelected={false}
       now={now}
       onSelect={onSelect}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mockPlatforms } from "@/lib/mock-platforms";
 import { makeTicket } from "./test-fixtures";
 import { getSearchWords, matchesSearch } from "./search";
 
@@ -12,7 +13,7 @@ const ticket = makeTicket({
 });
 
 function matches(search: string, target = ticket) {
-  return matchesSearch(target, getSearchWords(search));
+  return matchesSearch(target, getSearchWords(search), mockPlatforms);
 }
 
 describe("getSearchWords", () => {
@@ -29,7 +30,7 @@ describe("getSearchWords", () => {
 
 describe("matchesSearch", () => {
   it("matches every ticket when there are no words", () => {
-    expect(matchesSearch(ticket, [])).toBe(true);
+    expect(matchesSearch(ticket, [], mockPlatforms)).toBe(true);
   });
 
   it.each([
@@ -114,7 +115,7 @@ describe("matchesSearch", () => {
     );
     const words = getSearchWords("anna overview");
     const start = performance.now();
-    const found = many.filter((item) => matchesSearch(item, words));
+    const found = many.filter((item) => matchesSearch(item, words, mockPlatforms));
     expect(performance.now() - start).toBeLessThan(200);
     expect(found).toHaveLength(1000);
   });

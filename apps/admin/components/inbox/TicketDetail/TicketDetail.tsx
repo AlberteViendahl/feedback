@@ -1,6 +1,6 @@
 import { formatDateTime, formatTicketNumber } from "@/lib/inbox/format";
 import type { InboxNotice } from "@/lib/inbox/state";
-import type { Category, Ticket } from "@/lib/types";
+import type { Category, Platform, Ticket } from "@/lib/types";
 import { AttachmentList } from "../AttachmentList/AttachmentList";
 import { ContextTable } from "../ContextTable/ContextTable";
 import { BugIcon } from "@/components/Icons/BugIcon";
@@ -10,6 +10,8 @@ type TicketDetailProps = {
   ticket: Ticket | null;
   /** The open ticket's category; undefined shows no name. */
   category: Category | undefined;
+  /** The open ticket's platform; undefined shows no name. */
+  platform: Platform | undefined;
   replyDraft: string;
   notice: InboxNotice;
   onReplyDraftChange: (text: string) => void;
@@ -20,6 +22,7 @@ type TicketDetailProps = {
 export function TicketDetail({
   ticket,
   category,
+  platform,
   replyDraft,
   notice,
   onReplyDraftChange,
@@ -64,7 +67,7 @@ export function TicketDetail({
           <p className="text-body detail__description">{ticket.description}</p>
 
           <AttachmentList attachments={ticket.attachments} />
-          <ContextTable context={ticket.context} sender={sender} sentAt={ticket._creationTime} />
+          <ContextTable context={ticket.context} platform={platform} sender={sender} sentAt={ticket._creationTime} />
           <ReplySection
             reply={ticket.reply}
             replyDraft={replyDraft}

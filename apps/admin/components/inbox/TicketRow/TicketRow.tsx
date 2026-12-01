@@ -1,6 +1,5 @@
 import { formatRelativeTime, formatShortDate, getPagePath } from "@/lib/inbox/format";
-import { PLATFORM_LABELS } from "@/lib/platforms";
-import type { Category, Ticket } from "@/lib/types";
+import type { Category, Platform, Ticket } from "@/lib/types";
 import { CATEGORY_ICONS } from "@/components/Icons/category-icons";
 import { PaperclipIcon } from "@/components/Icons/PaperclipIcon";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
@@ -9,13 +8,15 @@ type TicketRowProps = {
   ticket: Ticket;
   /** The ticket's category; undefined shows no category icon. */
   category: Category | undefined;
+  /** The platform it was sent from; undefined leaves the name out. */
+  platform: Platform | undefined;
   isSelected: boolean;
   /** null before hydration: show the absolute date instead of "x min siden". */
   now: number | null;
   onSelect: (id: string) => void;
 };
 
-export function TicketRow({ ticket, category, isSelected, now, onSelect }: TicketRowProps) {
+export function TicketRow({ ticket, category, platform, isSelected, now, onSelect }: TicketRowProps) {
   const { sender, context, attachments } = ticket;
   const CategoryIcon = category && CATEGORY_ICONS[category.icon].Icon;
   const time =
@@ -38,7 +39,7 @@ export function TicketRow({ ticket, category, isSelected, now, onSelect }: Ticke
         <span className="text-meta ticket-row__aside">{time}</span>
         <span className="text-meta ticket-row__meta">
           <span className="truncate-line">
-            {sender.email} · {PLATFORM_LABELS[context.platform]} · {getPagePath(context.pageUrl)}
+            {[sender.email, platform?.name, getPagePath(context.pageUrl)].filter(Boolean).join(" · ")}
           </span>
           {attachments.length > 0 && (
             <span className="ticket-row__meta shrink-0">

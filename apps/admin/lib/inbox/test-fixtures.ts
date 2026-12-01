@@ -9,6 +9,7 @@ export function makeTicket(overrides: Partial<Ticket> & Pick<Ticket, "_id">): Ti
     _creationTime: at("2026-11-17T10:00:00+01:00"),
     number: 1000,
     category: "bug",
+    platformId: "pl_geotracking",
     description: "Noget virker ikke",
     status: "open",
     isRead: false,
@@ -21,7 +22,6 @@ export function makeTicket(overrides: Partial<Ticket> & Pick<Ticket, "_id">): Ti
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/overview",
       browser: "Chrome 130",
       os: "macOS",

@@ -1,19 +1,23 @@
-import type { Ticket } from "@/lib/types";
+import type { Platform, Ticket } from "@/lib/types";
 import { getSearchWords, matchesSearch } from "./search";
 import type { InboxView } from "./state";
 
 /** Tickets in the chosen category that match the search; the scope of the list and its counts. */
-function inScope(tickets: Ticket[], view: Pick<InboxView, "categoryFilter" | "search">): Ticket[] {
+function inScope(
+  tickets: Ticket[],
+  view: Pick<InboxView, "categoryFilter" | "search">,
+  platforms: Platform[],
+): Ticket[] {
   const words = getSearchWords(view.search);
   return tickets.filter(
     (ticket) =>
       (view.categoryFilter === "all" || ticket.category === view.categoryFilter) &&
-      matchesSearch(ticket, words),
+      matchesSearch(ticket, words, platforms),
   );
 }
 
-export function getVisibleTickets(tickets: Ticket[], view: InboxView): Ticket[] {
-  const scoped = inScope(tickets, view);
+export function getVisibleTickets(tickets: Ticket[], view: InboxView, platforms: Platform[]): Ticket[] {
+  const scoped = inScope(tickets, view, platforms);
   const byStatus =
     view.statusFilter === "done" ? scoped.filter((ticket) => ticket.status === "done") : scoped;
   const direction = view.sortOrder === "newest" ? -1 : 1;
@@ -24,8 +28,9 @@ export function getVisibleTickets(tickets: Ticket[], view: InboxView): Ticket[] 
 export function getCounts(
   tickets: Ticket[],
   view: Pick<InboxView, "categoryFilter" | "search">,
+  platforms: Platform[],
 ): { all: number; done: number } {
-  const scoped = inScope(tickets, view);
+  const scoped = inScope(tickets, view, platforms);
   return {
     all: scoped.length,
     done: scoped.filter((ticket) => ticket.status === "done").length,
@@ -33,6 +38,10 @@ export function getCounts(
 }
 
 /** The open ticket, or null when nothing is selected or a filter or the search hides it. */
-export function getSelectedTicket(tickets: Ticket[], view: InboxView): Ticket | null {
-  return getVisibleTickets(tickets, view).find((ticket) => ticket._id === view.selectedId) ?? null;
+export function getSelectedTicket(
+  tickets: Ticket[],
+  view: InboxView,
+  platforms: Platform[],
+): Ticket | null {
+  return getVisibleTickets(tickets, view, platforms).find((ticket) => ticket._id === view.selectedId) ?? null;
 }

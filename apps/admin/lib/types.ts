@@ -23,6 +23,7 @@ export type FeedbackStatus = "open" | "in_progress" | "done";
 export type Platform = {
   _id: string;
   _creationTime: number;
+  workspaceId: string;
   name: string;
   slug: string;
   sortOrder: number;
@@ -48,7 +49,6 @@ export type Reply = {
 export type Workspace = {
   _id: string;
   name: string;
-  platforms: Platform[]; // Connected platforms, in display order.
 };
 
 export type AdminUser = {
@@ -63,6 +63,7 @@ export type Ticket = {
   _creationTime: number; // Time the feedback was sent, in milliseconds since epoch.
   number: number; // Human-readable number, the one admins see and say out loud
   category: Category["_id"]; // The category's `_id`; becomes `categoryId: Id<"categories">` with Convex (spec 006, research R4).
+  platformId: Platform["_id"]; // The platform it was sent from.
   description: string; // Untrusted user input: always render as plain text.
   status: FeedbackStatus;
   isRead: boolean;
@@ -76,7 +77,6 @@ export type Ticket = {
 
 // ------------------------ Not present in database ------------------------
 export type FeedbackContext = {
-  platform: Platform;
   pageUrl: string; // Untrusted: only linked after an http/https check.
   browser: string;
   os: string;

@@ -1,10 +1,12 @@
 import { getCategory } from "@/lib/categories/state";
-import type { Category, Ticket } from "@/lib/types";
+import { getPlatform } from "@/lib/platforms/lookup";
+import type { Category, Platform, Ticket } from "@/lib/types";
 import { TicketRow } from "../TicketRow/TicketRow";
 
 type TicketListProps = {
   tickets: Ticket[];
   categories: Category[];
+  platforms: Platform[];
   selectedId: string | null;
   now: number | null;
   /** Picks the empty-state text: the search found nothing, or the filters did. */
@@ -12,7 +14,7 @@ type TicketListProps = {
   onSelect: (id: string) => void;
 };
 
-export function TicketList({ tickets, categories, selectedId, now, isSearching, onSelect }: TicketListProps) {
+export function TicketList({ tickets, categories, platforms, selectedId, now, isSearching, onSelect }: TicketListProps) {
   return (
     <div className="inbox__scroll overflow-y-auto">
       {tickets.length === 0 ? (
@@ -26,6 +28,7 @@ export function TicketList({ tickets, categories, selectedId, now, isSearching, 
               <TicketRow
                 ticket={ticket}
                 category={getCategory(categories, ticket.category)}
+                platform={getPlatform(platforms, ticket.platformId)}
                 isSelected={ticket._id === selectedId}
                 now={now}
                 onSelect={onSelect}

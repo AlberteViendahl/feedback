@@ -5,7 +5,7 @@ import { Inbox } from "@/components/inbox/Inbox";
 import { ResetTickets } from "@/components/ResetTickets/ResetTickets";
 import { at, makeTicket } from "@/lib/inbox/test-fixtures";
 import { resetTickets, useTicketsStore } from "@/lib/tickets/store";
-import type { AdminUser, Ticket, Platform, Workspace } from "@/lib/types";
+import type { AdminUser, Platform, Ticket, Workspace } from "@/lib/types";
 import { SideMenu } from "./SideMenu";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -13,24 +13,23 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 const workspace: Workspace = {
   _id: "ws",
   name: "Organic Growth",
-  platforms: ["geotracking", "simpleserp"],
 };
 const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
 
-function ticket(id: string, description: string, platform: Platform, hour: number): Ticket {
+function ticket(id: string, description: string, platform: Platform["_id"], hour: number): Ticket {
   const base = makeTicket({
     _id: id,
     description,
     _creationTime: at(`2026-11-17T${String(hour).padStart(2, "0")}:00:00+01:00`),
   });
-  return { ...base, context: { ...base.context, platform } };
+  return { ...base, platformId: platform };
 }
 
 // Three unread tickets: two from GEOtracking, one from SimpleSERP.
 const tickets = [
-  ticket("a", "Kortet vises ikke", "geotracking", 11),
-  ticket("b", "Eksport fejler", "geotracking", 10),
-  ticket("c", "Søgning er langsom", "simpleserp", 9),
+  ticket("a", "Kortet vises ikke", "pl_geotracking", 11),
+  ticket("b", "Eksport fejler", "pl_geotracking", 10),
+  ticket("c", "Søgning er langsom", "pl_simpleserp", 9),
 ];
 
 beforeEach(() => {
