@@ -7,10 +7,3 @@ export const tickets = query({
     return await ctx.db.query("tickets").collect();
   },
 });
-
-export const create = mutation({
-  args: { title: v.string() },
-  handler: async (ctx, args) => {
-    await ctx.db.insert("tickets", { title: args.title });
-  },
-});
