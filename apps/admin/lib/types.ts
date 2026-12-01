@@ -6,25 +6,6 @@
  * delete this module.
  */
 
-export type CategoryIcon =
-  | "lightbulb"
-  | "bug"
-  | "message"
-  | "inbox"
-  | "paperclip"
-  | "branch"
-  | "progress";
-
-export type CategoryColor =
-  | "red"
-  | "orange"
-  | "yellow"
-  | "green"
-  | "teal"
-  | "blue"
-  | "purple"
-  | "pink";
-
 /** Shaped like a document in the planned Convex `categories` table (spec 006). */
 export type Category = {
   _id: string;
@@ -38,7 +19,15 @@ export type Category = {
 
 export type FeedbackStatus = "open" | "in_progress" | "done";
 
-export type Platform = "geotracking" | "simpleserp";
+// export type Platform = "geotracking" | "simpleserp";
+
+export type Platform = {
+  _id: string;
+  _creationTime: number;
+  name: string;
+  slug: string;
+  sortOrder: number;
+}
 
 export type Sender = {
   name?: string;
@@ -46,15 +35,6 @@ export type Sender = {
   userId: string;
   company: string;
   plan: string;
-};
-
-export type FeedbackContext = {
-  platform: Platform;
-  pageUrl: string; // Untrusted: only linked after an http/https check.
-  browser: string;
-  os: string;
-  screenWidth: number;
-  screenHeight: number;
 };
 
 export type Attachment =
@@ -82,7 +62,7 @@ export type AdminUser = {
 export type Feedback = {
   _id: string;
   _creationTime: number; // Time the feedback was sent, in milliseconds since epoch.
-  number: number;
+  number: number; // Human-readable number, the one admins see and say out loud
   category: Category["_id"]; // The category's `_id`; becomes `categoryId: Id<"categories">` with Convex (spec 006, research R4).
   description: string; // Untrusted user input: always render as plain text.
   status: FeedbackStatus;
@@ -94,3 +74,32 @@ export type Feedback = {
   context: FeedbackContext;
   attachments: Attachment[];
 };
+
+// ------------------------ Not present in database ------------------------
+export type FeedbackContext = {
+  platform: Platform;
+  pageUrl: string; // Untrusted: only linked after an http/https check.
+  browser: string;
+  os: string;
+  screenWidth: number;
+  screenHeight: number;
+};
+
+export type CategoryIcon =
+  | "lightbulb"
+  | "bug"
+  | "message"
+  | "inbox"
+  | "paperclip"
+  | "branch"
+  | "progress";
+
+export type CategoryColor =
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "teal"
+  | "blue"
+  | "purple"
+  | "pink";
