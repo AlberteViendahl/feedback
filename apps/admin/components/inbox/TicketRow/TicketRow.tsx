@@ -1,12 +1,12 @@
 import { formatRelativeTime, formatShortDate, getPagePath } from "@/lib/inbox/format";
 import { PLATFORM_LABELS } from "@/lib/platforms";
-import type { Category, Feedback } from "@/lib/types";
+import type { Category, Ticket } from "@/lib/types";
 import { CATEGORY_ICONS } from "@/components/Icons/category-icons";
 import { PaperclipIcon } from "@/components/Icons/PaperclipIcon";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 
 type TicketRowProps = {
-  ticket: Feedback;
+  ticket: Ticket;
   /** The ticket's category; undefined shows no category icon. */
   category: Category | undefined;
   isSelected: boolean;

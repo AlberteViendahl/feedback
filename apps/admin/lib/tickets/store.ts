@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import { mockFeedback } from "@/lib/mock-feedback";
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 import { ticketsReducer, type TicketAction } from "./state";
 
-type TicketsState = { tickets: Feedback[] };
+type TicketsState = { tickets: Ticket[] };
 
 /**
  * The session's tickets, shared by the inbox and the side menu (spec 004). Client-only: Server

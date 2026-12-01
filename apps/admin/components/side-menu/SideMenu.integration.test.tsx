@@ -5,7 +5,7 @@ import { Inbox } from "@/components/inbox/Inbox";
 import { ResetTickets } from "@/components/ResetTickets/ResetTickets";
 import { at, makeTicket } from "@/lib/inbox/test-fixtures";
 import { resetTickets, useTicketsStore } from "@/lib/tickets/store";
-import type { AdminUser, Feedback, Platform, Workspace } from "@/lib/types";
+import type { AdminUser, Ticket, Platform, Workspace } from "@/lib/types";
 import { SideMenu } from "./SideMenu";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -17,7 +17,7 @@ const workspace: Workspace = {
 };
 const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
 
-function ticket(id: string, description: string, platform: Platform, hour: number): Feedback {
+function ticket(id: string, description: string, platform: Platform, hour: number): Ticket {
   const base = makeTicket({
     _id: id,
     description,

@@ -1,5 +1,5 @@
 import { PLATFORMS } from "@/lib/platforms";
-import type { Feedback, Platform } from "@/lib/types";
+import type { Ticket, Platform } from "@/lib/types";
 
 /** New (unopened) feedback per platform and for the whole workspace. */
 export type NewCounts = {
@@ -7,7 +7,7 @@ export type NewCounts = {
   byPlatform: Record<Platform, number>;
 };
 
-export function getNewCounts(tickets: Feedback[]): NewCounts {
+export function getNewCounts(tickets: Ticket[]): NewCounts {
   const byPlatform = Object.fromEntries(PLATFORMS.map((platform) => [platform, 0])) as Record<
     Platform,
     number

@@ -1,13 +1,13 @@
 import { formatDateTime, formatTicketNumber } from "@/lib/inbox/format";
 import type { InboxNotice } from "@/lib/inbox/state";
-import type { Category, Feedback } from "@/lib/types";
+import type { Category, Ticket } from "@/lib/types";
 import { AttachmentList } from "../AttachmentList/AttachmentList";
 import { ContextTable } from "../ContextTable/ContextTable";
 import { BugIcon } from "@/components/Icons/BugIcon";
 import { ReplyActions, ReplySection } from "../ReplySection/ReplySection";
 
 type TicketDetailProps = {
-  ticket: Feedback | null;
+  ticket: Ticket | null;
   /** The open ticket's category; undefined shows no name. */
   category: Category | undefined;
   replyDraft: string;

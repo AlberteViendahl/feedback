@@ -1,7 +1,7 @@
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 
 type StatusBadgeProps = {
-  ticket: Pick<Feedback, "isRead" | "status">;
+  ticket: Pick<Ticket, "isRead" | "status">;
 };
 
 /** Badge rule from data-model.md: unread wins, then In progress, then Done. */

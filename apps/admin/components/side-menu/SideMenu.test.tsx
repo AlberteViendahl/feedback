@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTicket } from "@/lib/inbox/test-fixtures";
 import { useTicketsStore } from "@/lib/tickets/store";
-import type { AdminUser, Feedback, Platform, Workspace } from "@/lib/types";
+import type { AdminUser, Ticket, Platform, Workspace } from "@/lib/types";
 import { SideMenu } from "./SideMenu";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
@@ -15,7 +15,7 @@ const workspace: Workspace = {
 };
 const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
 
-function unread(id: string, platform: Platform): Feedback {
+function unread(id: string, platform: Platform): Ticket {
   const base = makeTicket({ _id: id });
   return { ...base, context: { ...base.context, platform } };
 }

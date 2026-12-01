@@ -1,9 +1,8 @@
 /*
  * Shared data types for the admin app (Constitution II: one source of types).
  *
- * Shaped like documents in the planned Convex `feedback` table. Once `convex/schema.ts`
- * exists, replace these with `Doc<"feedback">` from `convex/_generated/dataModel` and
- * delete this module.
+ * Shaped like documents in the Convex tables in `convex/schema.ts`. Replace these with
+ * `Doc<"tickets">` and friends from `convex/_generated/dataModel` and delete this module.
  */
 
 /** Shaped like a document in the planned Convex `categories` table (spec 006). */
@@ -59,7 +58,7 @@ export type AdminUser = {
   workspaceId: string;
 };
 
-export type Feedback = {
+export type Ticket = {
   _id: string;
   _creationTime: number; // Time the feedback was sent, in milliseconds since epoch.
   number: number; // Human-readable number, the one admins see and say out loud

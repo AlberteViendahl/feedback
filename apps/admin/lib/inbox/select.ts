@@ -1,9 +1,9 @@
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 import { getSearchWords, matchesSearch } from "./search";
 import type { InboxView } from "./state";
 
 /** Tickets in the chosen category that match the search; the scope of the list and its counts. */
-function inScope(tickets: Feedback[], view: Pick<InboxView, "categoryFilter" | "search">): Feedback[] {
+function inScope(tickets: Ticket[], view: Pick<InboxView, "categoryFilter" | "search">): Ticket[] {
   const words = getSearchWords(view.search);
   return tickets.filter(
     (ticket) =>
@@ -12,7 +12,7 @@ function inScope(tickets: Feedback[], view: Pick<InboxView, "categoryFilter" | "
   );
 }
 
-export function getVisibleTickets(tickets: Feedback[], view: InboxView): Feedback[] {
+export function getVisibleTickets(tickets: Ticket[], view: InboxView): Ticket[] {
   const scoped = inScope(tickets, view);
   const byStatus =
     view.statusFilter === "done" ? scoped.filter((ticket) => ticket.status === "done") : scoped;
@@ -22,7 +22,7 @@ export function getVisibleTickets(tickets: Feedback[], view: InboxView): Feedbac
 
 /** Counts for the All/Done switch; both follow the current category filter and search. */
 export function getCounts(
-  tickets: Feedback[],
+  tickets: Ticket[],
   view: Pick<InboxView, "categoryFilter" | "search">,
 ): { all: number; done: number } {
   const scoped = inScope(tickets, view);
@@ -33,6 +33,6 @@ export function getCounts(
 }
 
 /** The open ticket, or null when nothing is selected or a filter or the search hides it. */
-export function getSelectedTicket(tickets: Feedback[], view: InboxView): Feedback | null {
+export function getSelectedTicket(tickets: Ticket[], view: InboxView): Ticket | null {
   return getVisibleTickets(tickets, view).find((ticket) => ticket._id === view.selectedId) ?? null;
 }

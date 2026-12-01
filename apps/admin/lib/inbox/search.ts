@@ -1,5 +1,5 @@
 import { PLATFORM_LABELS } from "@/lib/platforms";
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 import { formatTicketNumber, getPagePath } from "./format";
 
 // Search for the inbox (spec 003, research R2). The admin's text is only ever compared with
@@ -15,7 +15,7 @@ export function getSearchWords(search: string): string[] {
 }
 
 /** The details a search looks in, as shown in the inbox. One per line, so no word spans two. */
-function getSearchText(ticket: Feedback): string {
+function getSearchText(ticket: Ticket): string {
   const { sender, context } = ticket;
   return [
     ticket.description,
@@ -32,7 +32,7 @@ function getSearchText(ticket: Feedback): string {
 }
 
 /** True when every word occurs somewhere in the ticket's searched details. */
-export function matchesSearch(ticket: Feedback, words: string[]): boolean {
+export function matchesSearch(ticket: Ticket, words: string[]): boolean {
   if (words.length === 0) return true;
   const text = getSearchText(ticket);
   return words.every((word) => text.includes(word));

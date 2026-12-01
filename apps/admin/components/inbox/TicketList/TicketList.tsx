@@ -1,9 +1,9 @@
 import { getCategory } from "@/lib/categories/state";
-import type { Category, Feedback } from "@/lib/types";
+import type { Category, Ticket } from "@/lib/types";
 import { TicketRow } from "../TicketRow/TicketRow";
 
 type TicketListProps = {
-  tickets: Feedback[];
+  tickets: Ticket[];
   categories: Category[];
   selectedId: string | null;
   now: number | null;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { makeTicket } from "@/lib/inbox/test-fixtures";
-import type { Feedback, Platform } from "@/lib/types";
+import type { Ticket, Platform } from "@/lib/types";
 import { formatNewCount, getNewCounts } from "./counts";
 
-function ticket(id: string, platform: Platform, isRead: boolean): Feedback {
+function ticket(id: string, platform: Platform, isRead: boolean): Ticket {
   const base = makeTicket({ _id: id, isRead });
   return { ...base, context: { ...base.context, platform } };
 }

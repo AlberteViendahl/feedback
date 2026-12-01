@@ -1,10 +1,10 @@
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 
 // Mock data until the Convex backend exists. Only app/page.tsx may import this (Constitution V).
 
 const at = (iso: string) => Date.parse(iso);
 
-export const mockFeedback: Feedback[] = [
+export const mockFeedback: Ticket[] = [
   {
     _id: "fb_1042",
     _creationTime: at("2026-11-17T11:40:00+01:00"),
