@@ -211,6 +211,7 @@ admin frame, with the menu. This comes from Next.js, not from our code: the serv
 
 ```mermaid
 flowchart TD
+  Convex["Connection to the backend"]:::component
   Frame["Admin frame"]:::layout
   Menu["Menu"]:::component
   TopBar["Top bar on small screens"]:::component
@@ -220,6 +221,7 @@ flowchart TD
   Settings["Settings"]:::page
   Categories["Category list and the add dialog"]:::component
 
+  Convex --> Frame
   Frame --> TopBar
   Frame --> Menu
   Frame --> Inbox
@@ -235,7 +237,7 @@ flowchart TD
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
 ```
 
-The admin frame puts a menu (and a top bar on small screens) around the page. The inbox shows a
+Every page sits inside the connection to the Convex backend. The admin frame puts a menu (and a top bar on small screens) around the page. The inbox shows a
 row of key numbers above a list of feedback next to the one that is open; the settings page shows
 the categories, each with an on/off switch, and a dialog to add one.
 
@@ -244,6 +246,8 @@ the categories, each with an on/off switch, and a dialog to add one.
 
 ```mermaid
 flowchart TD
+  Root["RootLayout"]:::layout
+  Provider["ConvexClientProvider"]:::component
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
   TopBar["TopBar"]:::component
@@ -258,6 +262,7 @@ flowchart TD
   CategoryRow["CategoryRow"]:::component
   AddCategoryModal["AddCategoryModal"]:::component
 
+  Root --> Provider --> AdminLayout
   AdminLayout --> AppShell
   AppShell --> TopBar
   AppShell --> SideMenu
@@ -313,6 +318,10 @@ flowchart TD
   CategoryRow["CategoryRow ×n"]:::component
   AddCategoryModal["AddCategoryModal"]:::component
 
+  Root["RootLayout"]:::layout
+  Provider["ConvexClientProvider"]:::component
+  Root -- "props: children" --> Provider
+  Provider -- "props: children" --> AdminLayout
   MockWorkspace -- "mock: lib/mock-workspace.ts" --> AdminLayout
   AdminLayout -- "props: user, menu, children" --> AppShell
   AppShell -- "props: userName" --> TopBar
@@ -365,6 +374,13 @@ and `BugIcon` in its cards' colours, `TicketDetail` renders `BugIcon`, `TicketRo
 
 ```mermaid
 flowchart TD
+  Root["RootLayout<br/>app/layout.tsx"]:::layout
+  Provider["ConvexClientProvider<br/>client component, wraps every page"]:::component
+  Root --> Provider
+  Provider --> AdminLayout
+  Provider --> NoMenu
+  Provider --> NotFound
+
   subgraph AdminFrame["Admin frame: every page in (admin)"]
     AdminLayout["AdminLayout"]:::layout
     AppShell["AppShell"]:::component
@@ -434,7 +450,7 @@ flowchart TD
     Platform["/platforms/[platform]"]:::page
   end
 
-  subgraph NoMenu["Outside (admin): RootLayout only"]
+  subgraph NoMenu["Outside (admin): RootLayout and ConvexClientProvider only"]
     LoggedOut["/logged-out"]:::page
     ResetTickets["ResetTickets<br/>renders nothing"]:::component
     LoggedOut --> ResetTickets
@@ -455,7 +471,7 @@ flowchart TD
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
 ```
 
-`SideMenu` renders itself up to three times: `AdminLayout` wraps it in `<Suspense>` because
+`RootLayout` wraps every page in `ConvexClientProvider`, a client component that creates one `ConvexReactClient` (a WebSocket to the Convex backend, URL from `NEXT_PUBLIC_CONVEX_URL`) and shares it through `ConvexProvider`, so any client component below can call Convex hooks. No component reads from Convex yet. `SideMenu` renders itself up to three times: `AdminLayout` wraps it in `<Suspense>` because
 `usePathname` can suspend on unknown platform URLs, so the fallback is the same menu with nothing
 highlighted, and the real one hands off to `SideMenuAtCurrentUrl`, which reads the URL and renders
 `SideMenu` again with `activeHref` set. `Inbox` reads and changes tickets through the store and

@@ -28,15 +28,12 @@ export type CategoryColor =
 /** Shaped like a document in the planned Convex `categories` table (spec 006). */
 export type Category = {
   _id: string;
-  /** Time the category was added, in milliseconds since epoch. */
-  _creationTime: number;
+  _creationTime: number; // Time the category was added, in milliseconds since epoch.
   workspaceId: string;
-  /** Untrusted user input: always render as plain text. */
-  name: string;
+  name: string; // Untrusted user input: always render as plain text. 
   icon: CategoryIcon;
   color: CategoryColor;
-  /** On: the (future) AI may choose this category. Spec 006. */
-  isEnabled: boolean;
+  isEnabled: boolean; // On: the (future) AI may choose this category. Spec 006.
 };
 
 export type FeedbackStatus = "open" | "in_progress" | "done";
@@ -53,8 +50,7 @@ export type Sender = {
 
 export type FeedbackContext = {
   platform: Platform;
-  /** Untrusted: only linked after an http/https check. */
-  pageUrl: string;
+  pageUrl: string; // Untrusted: only linked after an http/https check.
   browser: string;
   os: string;
   screenWidth: number;
@@ -73,8 +69,7 @@ export type Reply = {
 export type Workspace = {
   _id: string;
   name: string;
-  /** Connected platforms, in display order. */
-  platforms: Platform[];
+  platforms: Platform[]; // Connected platforms, in display order.
 };
 
 export type AdminUser = {
@@ -86,18 +81,14 @@ export type AdminUser = {
 
 export type Feedback = {
   _id: string;
-  /** Time the feedback was sent, in milliseconds since epoch. */
-  _creationTime: number;
+  _creationTime: number; // Time the feedback was sent, in milliseconds since epoch.
   number: number;
-  /** The category's `_id`; becomes `categoryId: Id<"categories">` with Convex (spec 006, research R4). */
-  category: Category["_id"];
-  /** Untrusted user input: always render as plain text. */
-  description: string;
+  category: Category["_id"]; // The category's `_id`; becomes `categoryId: Id<"categories">` with Convex (spec 006, research R4).
+  description: string; // Untrusted user input: always render as plain text.
   status: FeedbackStatus;
   isRead: boolean;
   githubIssueCreated: boolean;
-  /** Time the ticket was completed (status done), in milliseconds since epoch. Spec 005. */
-  completedAt?: number;
+  completedAt?: number; // Time the ticket was completed (status done), in milliseconds since epoch. Spec 005.
   reply?: Reply;
   sender: Sender;
   context: FeedbackContext;
