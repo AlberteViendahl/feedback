@@ -63,7 +63,7 @@ export type Ticket = {
   _id: string;
   _creationTime: number; // Time the feedback was sent, in milliseconds since epoch.
   number: number; // Human-readable number, the one admins see and say out loud
-  category: Category["_id"]; // The category's `_id`; becomes `categoryId: Id<"categories">` with Convex (spec 006, research R4).
+  category?: Category["_id"]; // The category's `_id`; becomes `categoryId: Id<"categories">` with Convex (spec 006, research R4).
   platformId: Platform["_id"]; // The platform it was sent from.
   description: string; // Untrusted user input: always render as plain text.
   status: FeedbackStatus;
