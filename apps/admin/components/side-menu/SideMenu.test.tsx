@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTicket } from "@/lib/inbox/test-fixtures";
 import { useTicketsStore } from "@/lib/tickets/store";
-import type { AdminUser, Feedback, Platform, Workspace } from "@/lib/types";
+import type { AdminUser, Platform, Ticket, Workspace } from "@/lib/types";
 import { SideMenu } from "./SideMenu";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
@@ -11,21 +11,20 @@ vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 const workspace: Workspace = {
   _id: "ws",
   name: "Organic Growth",
-  platforms: ["geotracking", "simpleserp"],
 };
 const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
 
-function unread(id: string, platform: Platform): Feedback {
+function unread(id: string, platform: Platform["_id"]): Ticket {
   const base = makeTicket({ _id: id });
-  return { ...base, context: { ...base.context, platform } };
+  return { ...base, platformId: platform };
 }
 
 // Four unread tickets: three from GEOtracking, one from SimpleSERP.
 const tickets = [
-  unread("a", "geotracking"),
-  unread("b", "geotracking"),
-  unread("c", "geotracking"),
-  unread("d", "simpleserp"),
+  unread("a", "pl_geotracking"),
+  unread("b", "pl_geotracking"),
+  unread("c", "pl_geotracking"),
+  unread("d", "pl_simpleserp"),
 ];
 
 beforeEach(() => {

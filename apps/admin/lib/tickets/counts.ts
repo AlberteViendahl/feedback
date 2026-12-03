@@ -1,19 +1,18 @@
-import { PLATFORMS } from "@/lib/platforms";
-import type { Feedback, Platform } from "@/lib/types";
+import type { Platform, Ticket } from "@/lib/types";
 
 /** New (unopened) feedback per platform and for the whole workspace. */
 export type NewCounts = {
   total: number;
-  byPlatform: Record<Platform, number>;
+  /** Keyed by the platform's `_id`. */
+  byPlatform: Record<Platform["_id"], number>;
 };
 
-export function getNewCounts(tickets: Feedback[]): NewCounts {
-  const byPlatform = Object.fromEntries(PLATFORMS.map((platform) => [platform, 0])) as Record<
-    Platform,
-    number
-  >;
+export function getNewCounts(tickets: Ticket[], platforms: Platform[]): NewCounts {
+  const byPlatform: Record<Platform["_id"], number> = Object.fromEntries(
+    platforms.map((platform) => [platform._id, 0]),
+  );
   for (const ticket of tickets) {
-    if (!ticket.isRead) byPlatform[ticket.context.platform] += 1;
+    if (!ticket.isRead && ticket.platformId in byPlatform) byPlatform[ticket.platformId] += 1;
   }
   const total = Object.values(byPlatform).reduce((sum, count) => sum + count, 0);
   return { total, byPlatform };

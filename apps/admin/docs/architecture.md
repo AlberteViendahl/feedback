@@ -110,8 +110,10 @@ flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
   MockFeedback[/"lib/mock-feedback.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
+  MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
   Store[("useTicketsStore")]:::store
   CategoryStore[("useCategoriesStore")]:::store
+  PlatformStore[("usePlatformsStore")]:::store
 
   Root["RootLayout"]:::layout
   Admin["AdminLayout"]:::layout
@@ -151,6 +153,10 @@ flowchart TD
   CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
   CategoryStore -- "zustand: useCategoriesStore" --> Inbox
   ResetTickets -. "zustand: useCategoriesStore" .-> CategoryStore
+  MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
+  PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
+  PlatformStore -- "zustand: usePlatformsStore" --> Inbox
+  MockPlatforms -- "mock: static params, name" --> Platform
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -173,7 +179,7 @@ flowchart TD
   NotFound["not-found<br/>app/not-found.tsx<br/>also the not-found boundary inside (admin)"]:::page
 
   Home["/<br/>app/(admin)/page.tsx"]:::page
-  Platform["/platforms/[platform]<br/>app/(admin)/platforms/[platform]/page.tsx<br/>static params: geotracking, simpleserp"]:::page
+  Platform["/platforms/[platform]<br/>app/(admin)/platforms/[platform]/page.tsx<br/>static params: slugs in mockPlatforms"]:::page
   Settings["/settings<br/>app/(admin)/settings/page.tsx"]:::page
 
   Root --> Admin
@@ -197,10 +203,10 @@ under `RootLayout` with no menu. There is one not-found page, `app/not-found.tsx
 renders depends on how it is reached. For unmatched URLs (e.g. `/foo`) it renders under
 `RootLayout` only, without the menu. Because `(admin)` is a route group directly under `app/`,
 Next.js also puts it as the not-found boundary inside `AdminLayout`, so `notFound()` from
-`/platforms/[platform]` (which builds only `geotracking` and `simpleserp`) renders it inside the
+`/platforms/[platform]` (which builds only the slugs in `lib/mock-platforms.ts`) renders it inside the
 admin frame, with the menu. This comes from Next.js, not from our code: the server HTML for
 `/platforms/foo` leaves the menu out, but the page the browser renders has it.
-`/platforms/[platform]` is a placeholder with a heading only; `/settings` shows the Categories card
+`/platforms/[platform]` is a placeholder with a heading only (the platform's name, looked up by slug); `/settings` shows the Categories card
 (spec 006).
 
 </details>
@@ -293,8 +299,10 @@ flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
   MockFeedback[/"lib/mock-feedback.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
+  MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
   Store[("useTicketsStore")]:::store
   CategoryStore[("useCategoriesStore")]:::store
+  PlatformStore[("usePlatformsStore")]:::store
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -347,6 +355,9 @@ flowchart TD
   CategoryStore -- "zustand: useCategoriesStore" --> Inbox
   CategorySettings -- "props" --> CategoryRow
   CategorySettings -- "props" --> AddCategoryModal
+  MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
+  PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
+  PlatformStore -- "zustand: usePlatformsStore" --> Inbox
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -497,6 +508,7 @@ flowchart TD
   Frame["Admin frame"]:::layout
   Memory[("Shared feedback memory")]:::store
   CategoryMemory[("Shared category memory")]:::store
+  PlatformMemory[("Shared platform memory")]:::store
   Menu["Menu"]:::component
   Inbox["Inbox"]:::component
   KeyNums["Key numbers"]:::component
@@ -505,6 +517,9 @@ flowchart TD
   Sample -- "workspace and user" --> Frame
   Sample -- "feedback" --> Memory
   Sample -- "categories" --> CategoryMemory
+  Sample -- "platforms" --> PlatformMemory
+  PlatformMemory -- "platform names" --> Menu
+  PlatformMemory -- "platform names" --> Inbox
   CategoryMemory -- "categories" --> Settings
   CategoryMemory -- "names, icons, colours" --> Inbox
   Settings -. "added, switched on/off" .-> CategoryMemory
@@ -524,7 +539,8 @@ flowchart TD
 All feedback lives in one shared memory filled from sample data, so when the inbox changes a
 feedback, the menu's count of new feedback and the inbox's key numbers update at once. Categories
 live in a second shared memory: a category added in settings shows up in the inbox's category
-filter straight away.
+filter straight away. The platforms live in a third shared memory, read by the menu and the
+inbox; nothing changes them yet.
 
 <details>
 <summary>Level 2</summary>
@@ -534,6 +550,8 @@ flowchart TD
   MockWorkspace[/"mockWorkspace, mockUser"/]:::mock
   MockFeedback[/"mockFeedback"/]:::mock
   MockCategories[/"mockCategories"/]:::mock
+  MockPlatforms[/"mockPlatforms"/]:::mock
+  PlatformStore[("usePlatformsStore")]:::store
   Store[("useTicketsStore")]:::store
   CategoryStore[("useCategoriesStore")]:::store
   CategorySettings["CategorySettings"]:::component
@@ -558,6 +576,9 @@ flowchart TD
   CategoryStore -- "zustand" --> Inbox
   CategorySettings -. "zustand" .-> CategoryStore
   ResetTickets -. "zustand" .-> CategoryStore
+  MockPlatforms -- "mock" --> PlatformStore
+  PlatformStore -- "zustand" --> SideMenu
+  PlatformStore -- "zustand" --> Inbox
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -576,8 +597,10 @@ flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
   MockFeedback[/"lib/mock-feedback.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
+  MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
   Store[("useTicketsStore")]:::store
   CategoryStore[("useCategoriesStore")]:::store
+  PlatformStore[("usePlatformsStore")]:::store
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -621,6 +644,10 @@ flowchart TD
   AddCategoryModal -. "props: onAdd, onClose" .-> CategorySettings
   CategorySettings -. "zustand: useCategoriesStore" .-> CategoryStore
   ResetTickets -. "zustand: useCategoriesStore" .-> CategoryStore
+  MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
+  PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
+  PlatformStore -- "zustand: usePlatformsStore" --> Inbox
+  Inbox -- "props: platforms" --> TicketList
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -641,6 +668,8 @@ flowchart TD
   Store[("useTicketsStore<br/>lib/tickets/store.ts<br/>{ tickets }")]:::store
   MockCategories[/"lib/mock-categories.ts<br/>mockCategories"/]:::mock
   CategoryStore[("useCategoriesStore<br/>lib/categories/store.ts<br/>{ categories }")]:::store
+  MockPlatforms[/"lib/mock-platforms.ts<br/>mockPlatforms"/]:::mock
+  PlatformStore[("usePlatformsStore<br/>lib/platforms/store.ts<br/>{ platforms }")]:::store
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
   AddCategoryModal["AddCategoryModal"]:::component
@@ -670,6 +699,9 @@ flowchart TD
   AppShell -- "props: userName" --> TopBar
   AdminLayout -- "props: workspace, user" --> SideMenu
   Store -- "zustand: useTicketsStore<br/>tickets → getNewCounts" --> SideMenu
+  MockPlatforms -- "mock: lib/mock-platforms.ts<br/>initial state" --> PlatformStore
+  PlatformStore -- "zustand: usePlatformsStore<br/>platforms → menu items, counts per platform" --> SideMenu
+  PlatformStore -- "zustand: usePlatformsStore<br/>platforms → names, search" --> Inbox
   SideMenu -- "props: href, label, count, isActive" --> NavItem
   SideMenu -- "props: user, workspaceName" --> UserBlock
 
@@ -677,9 +709,9 @@ flowchart TD
   Inbox -- "props: search" --> SearchBar
   Inbox -- "props: numbers<br/>getKeyNumbers(tickets, now)" --> KeyNumbers
   Inbox -- "props: filters, sortOrder, counts" --> Toolbar
-  Inbox -- "props: visible tickets, selectedId, now" --> TicketList
-  TicketList -- "props: ticket, category, isSelected, now" --> TicketRow
-  Inbox -- "props: selected ticket, its category, replyDraft, notice" --> TicketDetail
+  Inbox -- "props: visible tickets, platforms, selectedId, now" --> TicketList
+  TicketList -- "props: ticket, category, platform, isSelected, now" --> TicketRow
+  Inbox -- "props: selected ticket, its category and platform, replyDraft, notice" --> TicketDetail
   TicketDetail -- "props: ticket fields" --> Sections
 
   Inbox -. "zustand: useTicketsStore<br/>markRead, sendReply (sets completedAt), createIssue" .-> Store
@@ -702,8 +734,8 @@ flowchart TD
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
 ```
 
-There are three data sources: `AdminLayout` is the only reader of the workspace and user mock and
-passes them down as props, categories live in their own Zustand store, and ticket data lives in
+There are four data sources: `AdminLayout` is the only reader of the workspace and user mock and
+passes them down as props, categories and platforms live in their own Zustand stores, and ticket data lives in
 one Zustand store, `useTicketsStore`, which
 is seeded from `mockFeedback` and read by both the side menu (unread counts) and the inbox, so
 opening a ticket updates the menu count at once. All ticket changes go through the store's action
@@ -724,6 +756,15 @@ Categories (spec 006) live in `useCategoriesStore`, seeded from `mockCategories`
 which run the pure `categoriesReducer` (`lib/categories/state.ts`); `validateCategoryName` there
 refuses blank and duplicate names. The on/off switch only records whether the future AI may use a
 category; the inbox ignores it. `ResetTickets` on `/logged-out` resets both stores.
+
+Platforms live in `usePlatformsStore`, seeded from `mockPlatforms`; nothing changes them yet, so
+the store has no actions. A ticket's `platformId` is a platform `_id`. `SideMenu` lists the
+platforms by `sortOrder`, links them by `slug` and counts new tickets per platform `_id`;
+`Inbox` passes the platforms to `TicketList`/`TicketRow` and `TicketDetail`/`ContextTable`
+(the name) and to the search, which matches on the platform name. The `/platforms/[platform]`
+page is a server component, so it reads `mockPlatforms` directly instead of the store. The side
+menu's platform icons are still chosen by slug in `SideMenu.tsx`; a platform without a designed
+icon gets the GEOtracking one.
 
 Unclear in the code:
 

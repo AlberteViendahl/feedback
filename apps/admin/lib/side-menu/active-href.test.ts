@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { mockPlatforms } from "@/lib/mock-platforms";
 import { getActiveHref, getMenuHrefs } from "./active-href";
 
-const hrefs = getMenuHrefs(["geotracking", "simpleserp"]);
+const hrefs = getMenuHrefs(mockPlatforms);
 
 describe("getMenuHrefs", () => {
   it("lists the workspace, each platform and settings, in menu order", () => {

@@ -36,6 +36,6 @@ export function categoriesReducer(categories: Category[], action: CategoryAction
   }
 }
 
-export function getCategory(categories: Category[], id: string): Category | undefined {
+export function getCategory(categories: Category[], id: string | undefined): Category | undefined {
   return categories.find((category) => category._id === id);
 }

@@ -1,4 +1,4 @@
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 
 /** Changes to ticket data, shared by every admin page (spec 002, data-model.md). */
 export type TicketAction =
@@ -7,11 +7,11 @@ export type TicketAction =
   | { type: "createIssue"; id: string };
 
 /** Disallowed actions return the same array, so React skips re-rendering. */
-export function ticketsReducer(tickets: Feedback[], action: TicketAction): Feedback[] {
+export function ticketsReducer(tickets: Ticket[], action: TicketAction): Ticket[] {
   const ticket = tickets.find((candidate) => candidate._id === action.id);
   if (!ticket) return tickets;
 
-  let updated: Feedback;
+  let updated: Ticket;
   switch (action.type) {
     case "markRead": {
       updated = { ...ticket, isRead: true };

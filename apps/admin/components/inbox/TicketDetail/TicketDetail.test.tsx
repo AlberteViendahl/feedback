@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { getCategory } from "@/lib/categories/state";
 import { STANDARD_REPLY } from "@/lib/inbox/state";
 import { mockCategories } from "@/lib/mock-categories";
+import { mockPlatforms } from "@/lib/mock-platforms";
+import { getPlatform } from "@/lib/platforms/lookup";
 import { at, makeTicket } from "@/lib/inbox/test-fixtures";
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 import { TicketDetail } from "./TicketDetail";
 
 const ticket = makeTicket({
@@ -15,11 +17,12 @@ const ticket = makeTicket({
   attachments: [{ kind: "image", fileName: "screenshot-overview.png", sizeBytes: 1_258_291 }],
 });
 
-function renderDetail(shown: Feedback | null) {
+function renderDetail(shown: Ticket | null) {
   return render(
     <TicketDetail
       ticket={shown}
       category={shown ? getCategory(mockCategories, shown.category) : undefined}
+      platform={shown ? getPlatform(mockPlatforms, shown.platformId) : undefined}
       replyDraft={STANDARD_REPLY}
       notice={null}
       onReplyDraftChange={vi.fn()}

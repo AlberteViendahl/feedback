@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixtureTickets, makeTicket } from "@/lib/inbox/test-fixtures";
+import { mockPlatforms } from "@/lib/mock-platforms";
 import { getNewCounts } from "./counts";
 import { getKeyNumbers } from "./key-numbers";
 
@@ -7,7 +8,7 @@ const now = new Date(2026, 10, 18, 12, 0).getTime(); // Wednesday 18 Nov 2026, 1
 
 describe("getKeyNumbers – new and in progress (US1)", () => {
   it("counts unopened tickets as new, with the same rule as the side menu", () => {
-    expect(getKeyNumbers(fixtureTickets, now).newCount).toBe(getNewCounts(fixtureTickets).total);
+    expect(getKeyNumbers(fixtureTickets, now).newCount).toBe(getNewCounts(fixtureTickets, mockPlatforms).total);
   });
 
   it("counts opened tickets that are not done as in progress", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mockPlatforms } from "@/lib/mock-platforms";
 import { makeTicket } from "./test-fixtures";
 import { getSearchWords, matchesSearch } from "./search";
 
@@ -12,7 +13,7 @@ const ticket = makeTicket({
 });
 
 function matches(search: string, target = ticket) {
-  return matchesSearch(target, getSearchWords(search));
+  return matchesSearch(target, getSearchWords(search), mockPlatforms);
 }
 
 describe("getSearchWords", () => {
@@ -29,7 +30,7 @@ describe("getSearchWords", () => {
 
 describe("matchesSearch", () => {
   it("matches every ticket when there are no words", () => {
-    expect(matchesSearch(ticket, [])).toBe(true);
+    expect(matchesSearch(ticket, [], mockPlatforms)).toBe(true);
   });
 
   it.each([
@@ -84,7 +85,7 @@ describe("matchesSearch", () => {
   it("matches Danish letters regardless of case, without folding them", () => {
     const danish = makeTicket({
       _id: "t2",
-      sender: { name: "Freja Mølgaard", email: "freja@moelgaard.dk", userId: "1", company: "Mølgaard Tekst", plan: "Pro" },
+      sender: { workspaceId: "ws_organic_growth", name: "Freja Mølgaard", email: "freja@moelgaard.dk", userId: "1", company: "Mølgaard Tekst", plan: "Pro" },
     });
     expect(matches("MØLGAARD", danish)).toBe(true);
     expect(matches("ø", makeTicket({ _id: "t3", description: "ØRESUND" }))).toBe(true);
@@ -94,7 +95,7 @@ describe("matchesSearch", () => {
   it("finds a sender without a name by email and company", () => {
     const anonymous = makeTicket({
       _id: "t2",
-      sender: { email: "kontakt@cafe-norrebro.dk", userId: "2", company: "Café Nørrebro", plan: "Basic" },
+      sender: { workspaceId: "ws_organic_growth", email: "kontakt@cafe-norrebro.dk", userId: "2", company: "Café Nørrebro", plan: "Basic" },
     });
     expect(matches("kontakt@cafe", anonymous)).toBe(true);
     expect(matches("nørrebro", anonymous)).toBe(true);
@@ -114,7 +115,7 @@ describe("matchesSearch", () => {
     );
     const words = getSearchWords("anna overview");
     const start = performance.now();
-    const found = many.filter((item) => matchesSearch(item, words));
+    const found = many.filter((item) => matchesSearch(item, words, mockPlatforms));
     expect(performance.now() - start).toBeLessThan(200);
     expect(found).toHaveLength(1000);
   });

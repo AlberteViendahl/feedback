@@ -1,19 +1,21 @@
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 
 // Small, readable tickets for unit and component tests.
 
 export const at = (iso: string) => Date.parse(iso);
 
-export function makeTicket(overrides: Partial<Feedback> & Pick<Feedback, "_id">): Feedback {
+export function makeTicket(overrides: Partial<Ticket> & Pick<Ticket, "_id">): Ticket {
   return {
     _creationTime: at("2026-11-17T10:00:00+01:00"),
     number: 1000,
     category: "bug",
+    platformId: "pl_geotracking",
     description: "Noget virker ikke",
     status: "open",
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Anna Holm",
       email: "anna@company.dk",
       userId: "4821",
@@ -21,7 +23,6 @@ export function makeTicket(overrides: Partial<Feedback> & Pick<Feedback, "_id">)
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/overview",
       browser: "Chrome 130",
       os: "macOS",
@@ -34,7 +35,7 @@ export function makeTicket(overrides: Partial<Feedback> & Pick<Feedback, "_id">)
 }
 
 /** Five tickets: every category and status, sent one hour apart (t1 newest). */
-export const fixtureTickets: Feedback[] = [
+export const fixtureTickets: Ticket[] = [
   makeTicket({ _id: "t1", number: 1005, _creationTime: at("2026-11-17T11:00:00+01:00"), category: "bug", status: "open", description: "Første fejl" }),
   makeTicket({ _id: "t2", number: 1004, _creationTime: at("2026-11-17T10:00:00+01:00"), category: "idea", status: "open", isRead: true, description: "Et forslag" }),
   makeTicket({ _id: "t3", number: 1003, _creationTime: at("2026-11-17T09:00:00+01:00"), category: "bug", status: "done", completedAt: at("2026-11-17T09:30:00+01:00"), isRead: true, description: "Løst fejl" }),

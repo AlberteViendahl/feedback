@@ -6,7 +6,6 @@ import type { AdminUser, Workspace } from "@/lib/types";
 export const mockWorkspace: Workspace = {
   _id: "ws_organic_growth",
   name: "Organic Growth",
-  platforms: ["geotracking", "simpleserp"],
 };
 
 export const mockUser: AdminUser = {

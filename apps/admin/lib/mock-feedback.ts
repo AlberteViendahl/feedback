@@ -1,21 +1,23 @@
-import type { Feedback } from "@/lib/types";
+import type { Ticket } from "@/lib/types";
 
 // Mock data until the Convex backend exists. Only app/page.tsx may import this (Constitution V).
 
 const at = (iso: string) => Date.parse(iso);
 
-export const mockFeedback: Feedback[] = [
+export const mockFeedback: Ticket[] = [
   {
     _id: "fb_1042",
     _creationTime: at("2026-11-17T11:40:00+01:00"),
     number: 1042,
     category: "bug",
+    platformId: "pl_geotracking",
     description:
       "When I click “Add website” nothing happens – I expected a form to open.\nTried twice in Chrome. It worked fine last week.",
     status: "open",
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Anna Holm",
       email: "anna@company.dk",
       userId: "4821",
@@ -23,7 +25,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/overview",
       browser: "Chrome 130",
       os: "macOS",
@@ -40,11 +41,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-11-17T11:24:00+01:00"),
     number: 1041,
     category: "idea",
+    platformId: "pl_simpleserp",
     description: "Would love to export the ranking table to CSV",
     status: "open",
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Mikkel Lund",
       email: "mikkel@seobureau.dk",
       userId: "3307",
@@ -52,7 +55,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Business",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/keywords",
       browser: "Firefox 132",
       os: "Windows 11",
@@ -66,12 +68,14 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-11-17T10:42:00+01:00"),
     number: 1040,
     category: "bug",
+    platformId: "pl_geotracking",
     description:
       "Topic Authority shows 0 for all my websites since this morning, even though nothing has changed on our side.",
     status: "open",
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Jonas Berg",
       email: "jonas@kiropraktorhuset.no",
       userId: "5190",
@@ -79,7 +83,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/websites",
       browser: "Safari 18",
       os: "macOS",
@@ -93,6 +96,7 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-11-17T08:42:00+01:00"),
     number: 1039,
     category: "general",
+    platformId: "pl_geotracking",
     description: "Great tool! The new AI mentions overview is super useful",
     status: "done",
     completedAt: at("2026-11-17T09:05:00+01:00"),
@@ -103,6 +107,7 @@ export const mockFeedback: Feedback[] = [
       sentAt: at("2026-11-17T09:05:00+01:00"),
     },
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Sara Nielsen",
       email: "sara@marketing.dk",
       userId: "2764",
@@ -110,7 +115,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Basis",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/overview",
       browser: "Chrome 130",
       os: "Windows 11",
@@ -124,11 +128,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-11-16T15:10:00+01:00"),
     number: 1038,
     category: "bug",
+    platformId: "pl_geotracking",
     description: "Folder “Arcade” can’t be deleted – the trash icon does nothing when I click it.",
     status: "in_progress",
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Peter Juhl",
       email: "peter@arcade.dk",
       userId: "1185",
@@ -136,7 +142,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/websites",
       browser: "Edge 130",
       os: "Windows 11",
@@ -150,11 +155,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-11-16T09:30:00+01:00"),
     number: 1037,
     category: "idea",
+    platformId: "pl_simpleserp",
     description: "Could you add Norwegian as a search market?",
     status: "in_progress",
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Lars Knapstad",
       email: "lars@knapstad.no",
       userId: "6043",
@@ -162,7 +169,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Business",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/settings",
       browser: "Chrome 130",
       os: "macOS",
@@ -176,12 +182,14 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-26T13:05:00+01:00"),
     number: 1036,
     category: "bug",
+    platformId: "pl_simpleserp",
     description: "Date filter resets when I switch between folders",
     status: "done",
     completedAt: at("2026-10-27T10:00:00+01:00"),
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Mette Andreasen",
       email: "mette@andreas.dk",
       userId: "3920",
@@ -189,7 +197,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Basis",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/keywords",
       browser: "Safari 18",
       os: "macOS",
@@ -203,18 +210,19 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-24T10:15:00+02:00"),
     number: 1035,
     category: "general",
+    platformId: "pl_simpleserp",
     description: "Hvor kan jeg se, hvornår min rapport sidst blev opdateret?",
     status: "open",
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       email: "kontakt@cafe-norrebro.dk",
       userId: "7712",
       company: "Café Nørrebro",
       plan: "Basis",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/reports",
       browser: "Chrome 129",
       os: "Windows 10",
@@ -228,11 +236,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-22T14:48:00+02:00"),
     number: 1034,
     category: "bug",
+    platformId: "pl_geotracking",
     description: 'Søgefeltet viser rå kode: <img src=x onerror=alert(1)> og <b>fed tekst</b>',
     status: "open",
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Ida Holt",
       email: "ida@holt-consult.dk",
       userId: "2058",
@@ -240,7 +250,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/search",
       browser: "Firefox 131",
       os: "Linux",
@@ -254,11 +263,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-20T09:02:00+02:00"),
     number: 1033,
     category: "idea",
+    platformId: "pl_geotracking",
     description: "Det ville være rart med mørk tilstand i dashboardet.",
     status: "open",
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Rasmus Krogh",
       email: "rasmus@krogh.dk",
       userId: "4410",
@@ -266,7 +277,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Business",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "javascript:alert(1)",
       browser: "Chrome 130",
       os: "macOS",
@@ -280,12 +290,14 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-17T16:20:00+02:00"),
     number: 1032,
     category: "general",
+    platformId: "pl_geotracking",
     description:
       "Linket i velkomstmailen virker ikke: https://app.geotracking.dk/onboarding/step-3?utm_source=welcome-mail&utm_medium=email&utm_campaign=onboarding-autumn-2026-very-long-campaign-name",
     status: "open",
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Camilla Dahl",
       email: "camilla@dahl-media.dk",
       userId: "3388",
@@ -293,7 +305,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Pro",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/onboarding/step-3",
       browser: "Safari 18",
       os: "macOS",
@@ -307,11 +318,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-15T11:37:00+02:00"),
     number: 1031,
     category: "bug",
+    platformId: "pl_simpleserp",
     description: "Grafen på siden med placeringer hopper, når jeg scroller.",
     status: "in_progress",
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Thomas Vang",
       email: "thomas@vang-web.dk",
       userId: "5821",
@@ -319,7 +332,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Basis",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/rankings",
       browser: "Chrome 130",
       os: "Windows 11",
@@ -333,6 +345,7 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-10T08:55:00+02:00"),
     number: 1030,
     category: "idea",
+    platformId: "pl_simpleserp",
     description: "Kan I tilføje eksport til Google Sheets?",
     status: "done",
     completedAt: at("2026-10-11T10:20:00+02:00"),
@@ -343,6 +356,7 @@ export const mockFeedback: Feedback[] = [
       sentAt: at("2026-10-11T10:20:00+02:00"),
     },
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Nanna Friis",
       email: "nanna@friis.dk",
       userId: "6630",
@@ -350,7 +364,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Business",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/keywords",
       browser: "Edge 129",
       os: "Windows 11",
@@ -364,12 +377,14 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-10-03T13:12:00+02:00"),
     number: 1029,
     category: "general",
+    platformId: "pl_geotracking",
     description: "Supporten var hurtig og hjælpsom. Tak!",
     status: "done",
     completedAt: at("2026-10-05T09:30:00+02:00"),
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Oliver Skov",
       email: "oliver@skovbyg.dk",
       userId: "1902",
@@ -377,7 +392,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Basis",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/help",
       browser: "Chrome 129",
       os: "macOS",
@@ -391,6 +405,7 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2026-09-28T15:44:00+02:00"),
     number: 1028,
     category: "bug",
+    platformId: "pl_simpleserp",
     description:
       "Når jeg logger ind, bliver jeg sendt tilbage til login-siden.\nDet sker kun i Safari.\nI Chrome virker det fint.",
     status: "done",
@@ -398,6 +413,7 @@ export const mockFeedback: Feedback[] = [
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Freja Mølgaard",
       email: "freja@moelgaard.dk",
       userId: "2477",
@@ -405,7 +421,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Pro",
     },
     context: {
-      platform: "simpleserp",
       pageUrl: "https://app.simpleserp.dk/login",
       browser: "Safari 18",
       os: "macOS",
@@ -422,11 +437,13 @@ export const mockFeedback: Feedback[] = [
     _creationTime: at("2025-12-02T10:30:00+01:00"),
     number: 1027,
     category: "idea",
+    platformId: "pl_geotracking",
     description: "Mulighed for at dele rapporter via et offentligt link.",
     status: "open",
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Emil Thorsen",
       email: "emil@thorsen-it.dk",
       userId: "1044",
@@ -434,7 +451,6 @@ export const mockFeedback: Feedback[] = [
       plan: "Business",
     },
     context: {
-      platform: "geotracking",
       pageUrl: "https://app.geotracking.dk/reports",
       browser: "Firefox 132",
       os: "Linux",

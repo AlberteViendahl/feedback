@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { formatDateTime, getPagePath } from "@/lib/inbox/format";
-import { PLATFORM_LABELS } from "@/lib/platforms";
 import { isSafeHttpUrl } from "@/lib/inbox/safe-url";
-import type { FeedbackContext, Sender } from "@/lib/types";
+import type { FeedbackContext, Platform, Sender } from "@/lib/types";
 import { Icon, type IconName } from "@/components/Icons/Icon";
 
 type ContextTableProps = {
   context: FeedbackContext;
+  /** The platform it was sent from; undefined leaves the cell empty. */
+  platform: Platform | undefined;
   sender: Pick<Sender, "email" | "userId">;
   sentAt: number;
 };
@@ -23,7 +24,7 @@ function Cell({ label, icon, children }: { label: string; icon: IconName; childr
   );
 }
 
-export function ContextTable({ context, sender, sentAt }: ContextTableProps) {
+export function ContextTable({ context, platform, sender, sentAt }: ContextTableProps) {
   const pagePath = getPagePath(context.pageUrl);
 
   return (
@@ -31,7 +32,7 @@ export function ContextTable({ context, sender, sentAt }: ContextTableProps) {
       <h3 className="text-section-label">Kontekst (sendt automatisk)</h3>
       <dl className="table-box context-grid">
         <Cell label="Platform" icon="globe">
-          {PLATFORM_LABELS[context.platform]}
+          {platform?.name}
         </Cell>
         <Cell label="Side" icon="external">
           {isSafeHttpUrl(context.pageUrl) ? (
