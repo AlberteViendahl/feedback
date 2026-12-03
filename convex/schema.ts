@@ -47,7 +47,7 @@ export default defineSchema({
         email: v.string(),
         userId: v.string(), // The person's id on the customer's own platform, not Convex's.
         company: v.string(),
-        plan: v.string(),
+        plan: v.optional(v.string()),
     }).index("by_workspaceId_and_userId", ["workspaceId", "userId"]),
 
     attachments: defineTable({
