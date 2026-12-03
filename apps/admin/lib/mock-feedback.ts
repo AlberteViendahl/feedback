@@ -17,6 +17,7 @@ export const mockFeedback: Ticket[] = [
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Anna Holm",
       email: "anna@company.dk",
       userId: "4821",
@@ -46,6 +47,7 @@ export const mockFeedback: Ticket[] = [
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Mikkel Lund",
       email: "mikkel@seobureau.dk",
       userId: "3307",
@@ -73,6 +75,7 @@ export const mockFeedback: Ticket[] = [
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Jonas Berg",
       email: "jonas@kiropraktorhuset.no",
       userId: "5190",
@@ -104,6 +107,7 @@ export const mockFeedback: Ticket[] = [
       sentAt: at("2026-11-17T09:05:00+01:00"),
     },
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Sara Nielsen",
       email: "sara@marketing.dk",
       userId: "2764",
@@ -130,6 +134,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Peter Juhl",
       email: "peter@arcade.dk",
       userId: "1185",
@@ -156,6 +161,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Lars Knapstad",
       email: "lars@knapstad.no",
       userId: "6043",
@@ -183,6 +189,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Mette Andreasen",
       email: "mette@andreas.dk",
       userId: "3920",
@@ -209,6 +216,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       email: "kontakt@cafe-norrebro.dk",
       userId: "7712",
       company: "Café Nørrebro",
@@ -234,6 +242,7 @@ export const mockFeedback: Ticket[] = [
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Ida Holt",
       email: "ida@holt-consult.dk",
       userId: "2058",
@@ -260,6 +269,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Rasmus Krogh",
       email: "rasmus@krogh.dk",
       userId: "4410",
@@ -287,6 +297,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Camilla Dahl",
       email: "camilla@dahl-media.dk",
       userId: "3388",
@@ -313,6 +324,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Thomas Vang",
       email: "thomas@vang-web.dk",
       userId: "5821",
@@ -344,6 +356,7 @@ export const mockFeedback: Ticket[] = [
       sentAt: at("2026-10-11T10:20:00+02:00"),
     },
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Nanna Friis",
       email: "nanna@friis.dk",
       userId: "6630",
@@ -371,6 +384,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Oliver Skov",
       email: "oliver@skovbyg.dk",
       userId: "1902",
@@ -399,6 +413,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: true,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Freja Mølgaard",
       email: "freja@moelgaard.dk",
       userId: "2477",
@@ -428,6 +443,7 @@ export const mockFeedback: Ticket[] = [
     isRead: true,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Emil Thorsen",
       email: "emil@thorsen-it.dk",
       userId: "1044",

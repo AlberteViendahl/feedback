@@ -85,7 +85,7 @@ describe("matchesSearch", () => {
   it("matches Danish letters regardless of case, without folding them", () => {
     const danish = makeTicket({
       _id: "t2",
-      sender: { name: "Freja Mølgaard", email: "freja@moelgaard.dk", userId: "1", company: "Mølgaard Tekst", plan: "Pro" },
+      sender: { workspaceId: "ws_organic_growth", name: "Freja Mølgaard", email: "freja@moelgaard.dk", userId: "1", company: "Mølgaard Tekst", plan: "Pro" },
     });
     expect(matches("MØLGAARD", danish)).toBe(true);
     expect(matches("ø", makeTicket({ _id: "t3", description: "ØRESUND" }))).toBe(true);
@@ -95,7 +95,7 @@ describe("matchesSearch", () => {
   it("finds a sender without a name by email and company", () => {
     const anonymous = makeTicket({
       _id: "t2",
-      sender: { email: "kontakt@cafe-norrebro.dk", userId: "2", company: "Café Nørrebro", plan: "Basic" },
+      sender: { workspaceId: "ws_organic_growth", email: "kontakt@cafe-norrebro.dk", userId: "2", company: "Café Nørrebro", plan: "Basic" },
     });
     expect(matches("kontakt@cafe", anonymous)).toBe(true);
     expect(matches("nørrebro", anonymous)).toBe(true);

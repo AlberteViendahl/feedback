@@ -15,6 +15,7 @@ export function makeTicket(overrides: Partial<Ticket> & Pick<Ticket, "_id">): Ti
     isRead: false,
     githubIssueCreated: false,
     sender: {
+      workspaceId: "ws_organic_growth",
       name: "Anna Holm",
       email: "anna@company.dk",
       userId: "4821",
