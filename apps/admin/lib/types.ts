@@ -9,7 +9,7 @@
 export type Category = {
   _id: string;
   _creationTime: number; // Time the category was added, in milliseconds since epoch.
-  workspaceId: string;
+  workspaceId: string; // An ID from the workspace that we are in
   name: string; // Untrusted user input: always render as plain text. 
   icon: CategoryIcon;
   color: CategoryColor;
@@ -30,11 +30,12 @@ export type Platform = {
 }
 
 export type Sender = {
+  workspaceId: string;
   name?: string;
   email: string;
   userId: string;
   company: string;
-  plan: string;
+  plan?: string;
 };
 
 export type Attachment =
