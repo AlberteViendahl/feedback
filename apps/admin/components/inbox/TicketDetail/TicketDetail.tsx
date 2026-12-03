@@ -59,7 +59,7 @@ export function TicketDetail({
                 {sender.name && <span className="detail__sender-email"> · {sender.email}</span>}
               </p>
               <p className="text-meta">
-                {sender.company} · {sender.plan} · Sendt {formatDateTime(ticket._creationTime)}
+                {sender.company}{sender.plan && ` · ${sender.plan}`} · Sendt {formatDateTime(ticket._creationTime)}
               </p>
             </div>
           </div>
