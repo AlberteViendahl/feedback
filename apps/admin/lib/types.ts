@@ -78,6 +78,12 @@ export type Ticket = {
   sender: Sender | null;
   context: FeedbackContext;
   attachments: Attachment[];
+  // ----------------
+  pageUrl: string;
+  os: string;
+  screenWidth: string;
+  screenHeight: string;
+  browser: string;
 };
 
 /** One ticket as returned by the Convex `getAll` query, with its sender attached. */
