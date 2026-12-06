@@ -25,7 +25,7 @@ import { TicketList } from "./TicketList/TicketList";
  * and it resets whenever the inbox is hidden or remounts.
  */
 export function Inbox() {
-  const tickets = useTickets();
+  const tickets = useTickets() ?? [];
   console.log(tickets);
   const oldTickets = useTicketsStore((state) => state.tickets);
   const categories = useCategoriesStore((state) => state.categories);
