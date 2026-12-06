@@ -67,7 +67,16 @@ export function TicketDetail({
           <p className="text-body detail__description">{ticket.description}</p>
 
           <AttachmentList attachments={ticket.attachments} />
-          <ContextTable context={ticket.context} platform={platform} sender={sender} sentAt={ticket._creationTime} />
+          <ContextTable 
+            pageUrl={ticket.pageUrl}
+            os={ticket.os}
+            screenWidth={ticket.screenWidth}
+            screenHeight={ticket.screenHeight}
+            platform={platform} 
+            browser={ticket.browser}
+            sender={sender} 
+            sentAt={ticket._creationTime} 
+          />
           <ReplySection
             reply={ticket.reply}
             replyDraft={replyDraft}
