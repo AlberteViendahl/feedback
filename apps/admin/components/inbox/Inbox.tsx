@@ -11,11 +11,13 @@ import { createInitialView, inboxViewReducer } from "@/lib/inbox/state";
 import { useNow } from "@/lib/inbox/use-now";
 import { getKeyNumbers } from "@/lib/tickets/key-numbers";
 import { createIssue, markRead, sendReply, useTicketsStore } from "@/lib/tickets/store";
+import { useTickets } from "@/lib/tickets/use-tickets";
 import { KeyNumbers } from "./KeyNumbers/KeyNumbers";
 import { SearchBar } from "./SearchBar/SearchBar";
 import { Toolbar } from "./Toolbar/Toolbar";
 import { TicketDetail } from "./TicketDetail/TicketDetail";
 import { TicketList } from "./TicketList/TicketList";
+
 
 /**
  * The inbox, reading and changing tickets through the shared ticket store (with Convex, swap the
@@ -23,7 +25,9 @@ import { TicketList } from "./TicketList/TicketList";
  * and it resets whenever the inbox is hidden or remounts.
  */
 export function Inbox() {
-  const tickets = useTicketsStore((state) => state.tickets);
+  const tickets = useTickets();
+  console.log(tickets);
+  const oldTickets = useTicketsStore((state) => state.tickets);
   const categories = useCategoriesStore((state) => state.categories);
   const platforms = usePlatformsStore((state) => state.platforms);
   const [view, dispatch] = useReducer(inboxViewReducer, undefined, createInitialView);
