@@ -4,7 +4,15 @@ import { mutation, query } from "./_generated/server";
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("tickets").collect();
+    const tickets = await ctx.db.query("tickets").collect(); // We fetch all the ticekts
+
+    return await Promise.all(
+      tickets.map(async (ticket) => {// We map through the tickets
+        const sender = await ctx.db.get("senders", ticket.senderId); // For each ticket, we query the sender by using tickets senderID
+      
+        return { ...ticket, sender }; // Then we reutrn the ticketObject with the sender
+      })
+    );
   },
 });
 
