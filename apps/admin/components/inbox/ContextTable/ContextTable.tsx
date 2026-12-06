@@ -10,6 +10,11 @@ type ContextTableProps = {
   platform: Platform | undefined;
   sender: Pick<Sender, "email" | "userId">;
   sentAt: number;
+  pageUrl: string,
+  os: string;
+  screenWidth: string;
+  screenHeight: string;
+  browser: string;
 };
 
 function Cell({ label, icon, children }: { label: string; icon: IconName; children: ReactNode }) {
@@ -24,7 +29,7 @@ function Cell({ label, icon, children }: { label: string; icon: IconName; childr
   );
 }
 
-export function ContextTable({ context, platform, sender, sentAt }: ContextTableProps) {
+export function ContextTable({ context, platform, sender, sentAt, pageUrl, os, screenWidth, screenHeight }: ContextTableProps) {
   const pagePath = getPagePath(context.pageUrl);
 
   return (
@@ -35,8 +40,8 @@ export function ContextTable({ context, platform, sender, sentAt }: ContextTable
           {platform?.name}
         </Cell>
         <Cell label="Side" icon="external">
-          {isSafeHttpUrl(context.pageUrl) ? (
-            <a href={context.pageUrl} target="_blank" rel="noopener noreferrer">
+          {isSafeHttpUrl(pageUrl) ? (
+            <a href={pageUrl} target="_blank" rel="noopener noreferrer">
               {pagePath}
             </a>
           ) : (
@@ -47,10 +52,10 @@ export function ContextTable({ context, platform, sender, sentAt }: ContextTable
           {sender.email} · ID {sender.userId}
         </Cell>
         <Cell label="Browser og OS" icon="monitor">
-          {context.browser} · {context.os}
+          {browser} · {os}
         </Cell>
         <Cell label="Skærmstørrelse" icon="monitor">
-          {context.screenWidth} × {context.screenHeight}
+          {screenWidth} × {screenHeight}
         </Cell>
         <Cell label="Tidspunkt" icon="calendar">
           {formatDateTime(sentAt)}
