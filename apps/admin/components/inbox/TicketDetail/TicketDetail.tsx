@@ -88,7 +88,7 @@ export function TicketDetail({
             sentAt={ticket._creationTime} 
           />
           <ReplySection
-            reply={ticket.replies}
+            reply={ticket.replies[0]}
             replyDraft={replyDraft}
             onReplyDraftChange={onReplyDraftChange}
           />
@@ -96,13 +96,13 @@ export function TicketDetail({
       </div>
 
       <ReplyActions
-        reply={ticket.replies}
+        reply={ticket.replies[0]}
         replyDraft={replyDraft}
         githubIssueCreated={ticket.githubIssueCreated}
         notice={notice}
         onSendReply={onSendReply}
         onCreateIssue={onCreateIssue}
-      />
+      />  
     </>
   );
 }
