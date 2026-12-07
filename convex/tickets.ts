@@ -9,6 +9,9 @@ export const getAll = query({
     return await Promise.all(
       tickets.map(async (ticket) => {// We map through the tickets
         const sender = await ctx.db.get("senders", ticket.senderId); // For each ticket, we query the sender by using tickets senderID
+        
+        if (!sender) throw new Error(`Ticket ${ticket._id} has no sender`);
+        
         const attachments = await ctx.db.query("attachments")
         .withIndex("by_ticketId", (q) => q.eq("ticketId", ticket._id))
         .collect()
