@@ -26,7 +26,6 @@ import { TicketList } from "./TicketList/TicketList";
  */
 export function Inbox() {
   const tickets = useTickets() ?? [];
-  console.log(tickets);
   const oldTickets = useTicketsStore((state) => state.tickets);
   const categories = useCategoriesStore((state) => state.categories);
   const platforms = usePlatformsStore((state) => state.platforms);
