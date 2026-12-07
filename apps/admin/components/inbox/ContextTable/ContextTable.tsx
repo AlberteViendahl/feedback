@@ -5,7 +5,6 @@ import type { FeedbackContext, Platform, Sender } from "@/lib/types";
 import { Icon, type IconName } from "@/components/Icons/Icon";
 
 type ContextTableProps = {
-  context: FeedbackContext;
   /** The platform it was sent from; undefined leaves the cell empty. */
   platform: Platform | undefined;
   sender: Pick<Sender, "email" | "userId">;
@@ -29,8 +28,8 @@ function Cell({ label, icon, children }: { label: string; icon: IconName; childr
   );
 }
 
-export function ContextTable({ context, platform, sender, sentAt, pageUrl, os, screenWidth, screenHeight }: ContextTableProps) {
-  const pagePath = getPagePath(context.pageUrl);
+export function ContextTable({ platform, sender, sentAt, pageUrl, os, screenWidth, screenHeight, browser }: ContextTableProps) {
+  const pagePath = getPagePath(pageUrl);
 
   return (
     <section className="detail__section">
