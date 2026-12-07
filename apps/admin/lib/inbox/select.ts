@@ -1,22 +1,22 @@
-import type { Platform, Ticket } from "@/lib/types";
+import type { Platform, ConvexTicket } from "@/lib/types";
 import { getSearchWords, matchesSearch } from "./search";
 import type { InboxView } from "./state";
 
 /** Tickets in the chosen category that match the search; the scope of the list and its counts. */
 function inScope(
-  tickets: Ticket[],
+  tickets: ConvexTicket[],
   view: Pick<InboxView, "categoryFilter" | "search">,
   platforms: Platform[],
-): Ticket[] {
+): ConvexTicket[] {
   const words = getSearchWords(view.search);
   return tickets.filter(
     (ticket) =>
-      (view.categoryFilter === "all" || ticket.category === view.categoryFilter) &&
+      (view.categoryFilter === "all" || ticket.categoryId === view.categoryFilter) &&
       matchesSearch(ticket, words, platforms),
   );
 }
 
-export function getVisibleTickets(tickets: Ticket[], view: InboxView, platforms: Platform[]): Ticket[] {
+export function getVisibleTickets(tickets: ConvexTicket[], view: InboxView, platforms: Platform[]): ConvexTicket[] {
   const scoped = inScope(tickets, view, platforms);
   const byStatus =
     view.statusFilter === "done" ? scoped.filter((ticket) => ticket.status === "done") : scoped;
@@ -26,7 +26,7 @@ export function getVisibleTickets(tickets: Ticket[], view: InboxView, platforms:
 
 /** Counts for the All/Done switch; both follow the current category filter and search. */
 export function getCounts(
-  tickets: Ticket[],
+  tickets: ConvexTicket[],
   view: Pick<InboxView, "categoryFilter" | "search">,
   platforms: Platform[],
 ): { all: number; done: number } {
@@ -39,9 +39,9 @@ export function getCounts(
 
 /** The open ticket, or null when nothing is selected or a filter or the search hides it. */
 export function getSelectedTicket(
-  tickets: Ticket[],
+  tickets: ConvexTicket[],
   view: InboxView,
   platforms: Platform[],
-): Ticket | null {
+): ConvexTicket | null {
   return getVisibleTickets(tickets, view, platforms).find((ticket) => ticket._id === view.selectedId) ?? null;
 }

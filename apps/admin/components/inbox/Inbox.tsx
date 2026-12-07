@@ -46,7 +46,7 @@ export function Inbox() {
   }
 
   const selected = getSelectedTicket(tickets, view, platforms);
-  const selectedCategory = selected ? getCategory(categories, selected.category) : undefined;
+  const selectedCategory = selected ? getCategory(categories, selected.categoryId) : undefined;
   const selectedPlatform = selected ? getPlatform(platforms, selected.platformId) : undefined;
 
   function handleSelect(id: string) {

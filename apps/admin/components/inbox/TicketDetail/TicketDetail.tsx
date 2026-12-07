@@ -51,7 +51,7 @@ export function TicketDetail({
       <header className="detail__header">
         <span className="chip">
           {/* Figma only has a small icon for Fejl (FR-012). */}
-          {ticket.category === "bug" && <BugIcon />}
+          {ticket.categoryId === "bug" && <BugIcon />}
           {category?.name}
         </span>
         <h2 className="detail__number">{formatTicketNumber(ticket.number)}</h2>
