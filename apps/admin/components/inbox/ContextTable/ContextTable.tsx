@@ -11,8 +11,8 @@ type ContextTableProps = {
   sentAt: number;
   pageUrl: string,
   os: string;
-  screenWidth: string;
-  screenHeight: string;
+  screenWidth: number;
+  screenHeight: number;
   browser: string;
 };
 
