@@ -25,7 +25,7 @@ import { TicketList } from "./TicketList/TicketList";
  * and it resets whenever the inbox is hidden or remounts.
  */
 export function Inbox() {
-  const tickets = useTickets() ?? [];
+  const tickets = useTickets();
   const oldTickets = useTicketsStore((state) => state.tickets);
   const categories = useCategoriesStore((state) => state.categories);
   const platforms = usePlatformsStore((state) => state.platforms);
@@ -36,6 +36,15 @@ export function Inbox() {
   // away, instead of unmounting it. Reset the view as it is hidden, so it starts fresh on return
   // (spec 002 FR-017, spec 003 FR-015, research R9). Ticket changes live in the ticket store.
   useLayoutEffect(() => () => dispatch({ type: "reset" }), []);
+
+  if(tickets === undefined){
+    return (
+    <>
+      Indlæser…
+    </>
+    )
+  }
+
   const selected = getSelectedTicket(tickets, view, platforms);
   const selectedCategory = selected ? getCategory(categories, selected.category) : undefined;
   const selectedPlatform = selected ? getPlatform(platforms, selected.platformId) : undefined;
