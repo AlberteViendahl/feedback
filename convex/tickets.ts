@@ -53,3 +53,11 @@ export const create = mutation({
     });
   },
 });
+
+export const markRead = mutation({ // We create a function for marking tickets as read
+  args: { id: v.id("tickets") },
+  handler: async (ctx, args) => {
+    const { id } = args; // We get the id from args
+    console.log('markRead: ', await ctx.db.get("tickets", id))
+  }
+})
