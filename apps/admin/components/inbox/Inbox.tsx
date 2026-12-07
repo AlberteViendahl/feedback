@@ -10,7 +10,7 @@ import { getCounts, getSelectedTicket, getVisibleTickets } from "@/lib/inbox/sel
 import { createInitialView, inboxViewReducer } from "@/lib/inbox/state";
 import { useNow } from "@/lib/inbox/use-now";
 import { getKeyNumbers } from "@/lib/tickets/key-numbers";
-import { createIssue, markRead, sendReply, useTicketsStore } from "@/lib/tickets/store";
+import { createIssue, sendReply, useTicketsStore } from "@/lib/tickets/store";
 import { useTickets } from "@/lib/tickets/use-tickets";
 import { KeyNumbers } from "./KeyNumbers/KeyNumbers";
 import { SearchBar } from "./SearchBar/SearchBar";
@@ -51,7 +51,6 @@ export function Inbox() {
 
   function handleSelect(id: string) {
     dispatch({ type: "select", id });
-    markRead(id);
   }
 
   function handleSendReply() {
