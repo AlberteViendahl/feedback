@@ -35,8 +35,8 @@ export function TicketDetail({
   
   useEffect(() => { // We use useEffect to invoke the function
     if(ticket){ // Only when ticekt is true / the ticket has loaded
-      markRead({id: ticket?._id}); // we invoke the function and send in the ticket id as an argument inside of an object, convex mutations deamands an object
-    }
+      markRead({id: ticket?._id, isRead: true}); // we invoke the function and send in the ticket id as an argument inside of an object, convex mutations deamands an object
+    } // We also send 'isRead: true' as the second object parameter
   }, [ticket?._id])
 
   if (!ticket) {
