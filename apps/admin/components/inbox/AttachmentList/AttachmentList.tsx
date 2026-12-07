@@ -33,7 +33,7 @@ export function AttachmentList({ attachments }: AttachmentListProps) {
                 ·{" "}
                 {attachment.kind === "image"
                   ? formatFileSize(attachment.sizeBytes)
-                  : formatDuration(attachment.durationSeconds)}
+                  : formatDuration(attachment.durationSeconds ?? 0)}
               </span>
             </p>
           </li>
