@@ -9,8 +9,11 @@ export const getAll = query({
     return await Promise.all(
       tickets.map(async (ticket) => {// We map through the tickets
         const sender = await ctx.db.get("senders", ticket.senderId); // For each ticket, we query the sender by using tickets senderID
-      
-        return { ...ticket, sender }; // Then we reutrn the ticketObject with the sender
+        const attachments = await ctx.db.query("attachments")
+        .withIndex("by_ticketId", (q) => q.eq("ticketId", ticket._id))
+        .collect()
+
+        return { ...ticket, sender, attachments }; // Then we reutrn the ticketObject with the sender
       })
     );
   },
