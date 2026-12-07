@@ -1,13 +1,15 @@
 import { formatDateTime, formatTicketNumber } from "@/lib/inbox/format";
 import type { InboxNotice } from "@/lib/inbox/state";
-import type { Category, Platform, Ticket } from "@/lib/types";
+import type { Category, ConvexTicket, Platform, Ticket } from "@/lib/types";
 import { AttachmentList } from "../AttachmentList/AttachmentList";
 import { ContextTable } from "../ContextTable/ContextTable";
 import { BugIcon } from "@/components/Icons/BugIcon";
 import { ReplyActions, ReplySection } from "../ReplySection/ReplySection";
+import {useMarkRead } from "@/lib/tickets/markRead";
+import { useEffect } from "react";
 
 type TicketDetailProps = {
-  ticket: Ticket | null;
+  ticket: ConvexTicket | null;
   /** The open ticket's category; undefined shows no name. */
   category: Category | undefined;
   /** The open ticket's platform; undefined shows no name. */
@@ -29,6 +31,14 @@ export function TicketDetail({
   onSendReply,
   onCreateIssue,
 }: TicketDetailProps) {
+  const markRead = useMarkRead()
+  
+  useEffect(() => { // We use useEffect to invoke the function
+    if(ticket){ // Only when ticekt is true / the ticket has loaded
+      markRead({id: ticket?._id}); // we invoke the function and send in the ticket id as an argument inside of an object, convex mutations deamands an object
+    }
+  }, [ticket?._id])
+
   if (!ticket) {
     return <p className="inbox__empty">Vælg en feedback i listen for at se detaljerne.</p>;
   }
