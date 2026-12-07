@@ -1,11 +1,11 @@
 import { formatRelativeTime, formatShortDate, getPagePath } from "@/lib/inbox/format";
-import type { Category, Platform, Ticket } from "@/lib/types";
+import type { Category, Platform, ConvexTicket } from "@/lib/types";
 import { CATEGORY_ICONS } from "@/components/Icons/category-icons";
 import { PaperclipIcon } from "@/components/Icons/PaperclipIcon";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 
 type TicketRowProps = {
-  ticket: Ticket;
+  ticket: ConvexTicket;
   /** The ticket's category; undefined shows no category icon. */
   category: Category | undefined;
   /** The platform it was sent from; undefined leaves the name out. */
