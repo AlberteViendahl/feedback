@@ -16,7 +16,11 @@ export const getAll = query({
         .withIndex("by_ticketId", (q) => q.eq("ticketId", ticket._id))
         .collect()
 
-        return { ...ticket, sender, attachments }; // Then we reutrn the ticketObject with the sender
+        const replies = await ctx.db.query("replies")
+        .withIndex("by_ticketId", (q) => q.eq("ticketId", ticket._id))
+        .collect()
+
+        return { ...ticket, sender, attachments, replies }; // Then we reutrn the ticketObject with the sender
       })
     );
   },
