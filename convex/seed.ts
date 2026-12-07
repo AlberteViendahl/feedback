@@ -133,3 +133,28 @@ export const seedDatabase = internalMutation({
         }
     },
 })
+
+export const seedAttachments = internalMutation({
+    args: {},
+    handler: async (ctx) => {
+        if (await ctx.db.query("attachments").first()) {
+            return { seeded: false, reason: "Attachments already exist" };
+        }
+        const ticket = await ctx.db.query("tickets").first();
+        if (!ticket) throw new Error("Run seed:seedDatabase first");
+
+        // A tiny real image file, written as text: an SVG is just XML.
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#DBEAFE"/><text x="200" y="150" text-anchor="middle" font-size="24">Skærmbillede</text></svg>`;
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const storageId = await ctx.storage.store(blob);
+
+        await ctx.db.insert("attachments", {
+            ticketId: ticket._id,
+            storageId,
+            kind: "image",
+            fileName: "skaermbillede.svg",
+            sizeBytes: blob.size,
+        });
+        return { seeded: true };
+    },
+});
