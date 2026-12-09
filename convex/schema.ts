@@ -1,6 +1,29 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+// The allowed category icons and colours, named so that convex/categories.ts can check its
+// arguments against the very same lists.
+export const categoryIcon = v.union(
+    v.literal("lightbulb"),
+    v.literal("bug"),
+    v.literal("message"),
+    v.literal("inbox"),
+    v.literal("paperclip"),
+    v.literal("branch"),
+    v.literal("progress"),
+);
+
+export const categoryColor = v.union(
+    v.literal("red"),
+    v.literal("orange"),
+    v.literal("yellow"),
+    v.literal("green"),
+    v.literal("blue"),
+    v.literal("pink"),
+    v.literal("purple"),
+    v.literal("teal"),
+);
+
 export default defineSchema({
 
     categories: defineTable({
@@ -8,25 +31,8 @@ export default defineSchema({
         // Convex handles _creationtime automatically,
         workspaceId: v.id("workspaces"),
         name: v.string(),
-        icon: v.union(
-            v.literal("lightbulb"),
-            v.literal("bug"),
-            v.literal("message"),
-            v.literal("inbox"),
-            v.literal("paperclip"),
-            v.literal("branch"),
-            v.literal("progress"),
-        ),
-        color: v.union(
-            v.literal("red"),
-            v.literal("orange"),
-            v.literal("yellow"),
-            v.literal("green"),
-            v.literal("blue"),
-            v.literal("pink"),
-            v.literal("purple"),
-            v.literal("teal"),
-        ),
+        icon: categoryIcon,
+        color: categoryColor,
         isEnabled: v.boolean(),
     }).index("by_workspaceId", ["workspaceId"]),
 

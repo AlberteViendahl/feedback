@@ -9,6 +9,7 @@
  */
 
 import type * as adminUsers from "../adminUsers.js";
+import type * as categories from "../categories.js";
 import type * as lib_currentAdmin from "../lib/currentAdmin.js";
 import type * as platforms from "../platforms.js";
 import type * as replies from "../replies.js";
@@ -23,6 +24,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   adminUsers: typeof adminUsers;
+  categories: typeof categories;
   "lib/currentAdmin": typeof lib_currentAdmin;
   platforms: typeof platforms;
   replies: typeof replies;
