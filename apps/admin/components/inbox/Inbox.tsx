@@ -5,7 +5,7 @@ import { getCategory } from "@/lib/categories/state";
 import { useCategoriesStore } from "@/lib/categories/store";
 import { getSearchWords } from "@/lib/inbox/search";
 import { getPlatform } from "@/lib/platforms/lookup";
-import { usePlatformsStore } from "@/lib/platforms/store";
+import { usePlatforms } from "@/lib/platforms/use-platforms";
 import { getCounts, getSelectedTicket, getVisibleTickets } from "@/lib/inbox/select";
 import { createInitialView, inboxViewReducer } from "@/lib/inbox/state";
 import { useNow } from "@/lib/inbox/use-now";
@@ -32,7 +32,7 @@ export function Inbox() {
   const admin = useCurrentAdmin();
   const createIssue = useCreateIssue();
   const categories = useCategoriesStore((state) => state.categories);
-  const platforms = usePlatformsStore((state) => state.platforms);
+  const platforms = usePlatforms() ?? [];
   const [view, dispatch] = useReducer(inboxViewReducer, undefined, createInitialView);
   const now = useNow();
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons/Icon";
 import { sortPlatforms } from "@/lib/platforms/lookup";
-import { usePlatformsStore } from "@/lib/platforms/store";
+import { usePlatforms } from "@/lib/platforms/use-platforms";
 import { SETTINGS_HREF, getActiveHref, getMenuHrefs, platformHref } from "@/lib/side-menu/active-href";
 import { getNewCounts } from "@/lib/tickets/counts";
 import type { AdminUser, Platform, Workspace } from "@/lib/types";
@@ -43,7 +43,7 @@ function PlatformIcon({ platform }: { platform: Platform }) {
 export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
   // Hooks must run before the early return below (React's rules of hooks).
   const tickets = useTickets() ?? [];
-  const platforms = usePlatformsStore((state) => state.platforms);
+  const platforms = usePlatforms() ?? [];
 
   if (activeHref === undefined) {
     return (
@@ -100,7 +100,7 @@ export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
 // own component that the layout wraps in <Suspense> (spec 002, research R5).
 function SideMenuAtCurrentUrl({ workspace, user }: Omit<SideMenuProps, "activeHref">) {
   const pathname = usePathname();
-  const platforms = usePlatformsStore((state) => state.platforms);
+  const platforms = usePlatforms() ?? [];
   const activeHref = getActiveHref(pathname, getMenuHrefs(platforms));
   return <SideMenu workspace={workspace} user={user} activeHref={activeHref} />;
 }
