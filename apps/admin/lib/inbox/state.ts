@@ -6,7 +6,7 @@ import type { Category } from "@/lib/types";
 export type StatusFilter = "all" | "done";
 export type CategoryFilter = "all" | Category["_id"];
 export type SortOrder = "newest" | "oldest";
-export type InboxNotice = "reply-sent" | "issue-created" | null;
+export type InboxNotice = "reply-sent" | "reply-failed" | "issue-created" | null;
 
 export type InboxView = {
   statusFilter: StatusFilter;

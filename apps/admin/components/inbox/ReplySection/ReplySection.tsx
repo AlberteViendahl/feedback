@@ -46,6 +46,7 @@ type ReplyActionsProps = {
 
 const NOTICE_TEXT: Record<Exclude<InboxNotice, null>, string> = {
   "reply-sent": "Svaret er sendt.",
+  "reply-failed": "Svaret kunne ikke sendes. Prøv igen.",
   "issue-created": "GitHub-issue er oprettet.",
 };
 

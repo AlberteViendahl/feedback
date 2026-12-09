@@ -56,13 +56,17 @@ export function Inbox() {
     dispatch({ type: "select", id });
   }
 
-  function handleSendReply() {
+  async function handleSendReply() {
     const text = view.replyDraft.trim();
     
     if (!selected || !admin || selected.replies.length > 0 || text === "") return;
 
-    sendReply({ticketId: selected._id, text, adminUserId: admin._id});
-    dispatch({ type: "showNotice", notice: "reply-sent" });
+    try {
+      await sendReply({ticketId: selected._id, text, adminUserId: admin._id});
+      dispatch({ type: "showNotice", notice: "reply-sent" });
+    } catch {
+      dispatch({ type: "showNotice", notice: "reply-failed" });
+    }
   }
 
   function handleCreateIssue() {
