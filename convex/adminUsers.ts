@@ -1,10 +1,10 @@
 import { query } from "./_generated/server";
+import { getCurrentAdmin } from "./lib/currentAdmin";
 
-// The admin who is using the app. Temporary: returns the first admin user until login exists;
-// then only this handler changes, to find the admin with ctx.auth.
+// The admin who is using the app (see lib/currentAdmin.ts).
 export const getCurrent = query({
     args: {},
     handler: async (ctx) => {
-        return await ctx.db.query("adminUsers").first();
+        return await getCurrentAdmin(ctx);
     },
 });
