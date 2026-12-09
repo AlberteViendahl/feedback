@@ -1,4 +1,5 @@
-import type { ConvexTicket } from "@/lib/types";
+import { getCategory } from "@/lib/categories/state";
+import type { Category, ConvexTicket } from "@/lib/types";
 
 /** The numbers in the row above the inbox (spec 005). `null` until the current time is known. */
 export type KeyNumbers = {
@@ -13,7 +14,7 @@ export type KeyNumbers = {
 const DONE_WINDOW = 30 * 24 * 60 * 60 * 1000;
 
 /** Counts every ticket in the workspace; inbox search and filters are not inputs (FR-007). */
-export function getKeyNumbers(tickets: ConvexTicket[], now: number | null): KeyNumbers {
+export function getKeyNumbers(tickets: ConvexTicket[], categories: Category[], now: number | null): KeyNumbers {
   let newCount = 0;
   let inProgressCount = 0;
   for (const ticket of tickets) {
@@ -40,7 +41,7 @@ export function getKeyNumbers(tickets: ConvexTicket[], now: number | null): KeyN
   let bugsThisWeek = 0;
   let bugsLastWeek = 0;
   for (const ticket of tickets) {
-    if (ticket.categoryId !== "bug") continue;
+    if (getCategory(categories, ticket.categoryId)?.icon !== "bug") continue;
     const sent = ticket._creationTime;
     if (sent >= thisMonday.getTime() && sent <= now) bugsThisWeek += 1;
     else if (sent >= lastMonday.getTime() && sent < thisMonday.getTime()) bugsLastWeek += 1;

@@ -73,7 +73,7 @@ export function Inbox() {
       <SearchBar value={view.search} onChange={(value) => dispatch({ type: "setSearch", value })} />
       <section className="inbox" aria-label="Feedback-indbakke">
         {/* Counts every ticket, so search and filters never change it (spec 005 FR-007). */}
-        <KeyNumbers numbers={getKeyNumbers(tickets, now)} />
+        <KeyNumbers numbers={getKeyNumbers(tickets, categories, now)} />
         <Toolbar
           categories={categories}
           statusFilter={view.statusFilter}
