@@ -21,6 +21,21 @@ export const seedDatabase = internalMutation({
             workspaceIds.push(workspaceId);
         }
 
+        // ---------------- admin user data ------------------------
+        const adminUsersExists = await ctx.db.query("adminUsers").first();
+        if (adminUsersExists){
+            return { seeded: false, reason: "Admin users already exist" }
+        }
+        const sampleAdminUsers = [
+            { workspaceId: workspaceIds[0], name: "Oskar", role: "admin" },
+        ];
+
+        const adminUserIds = [];
+        for (const adminUser of sampleAdminUsers){
+            const adminUserId = await ctx.db.insert("adminUsers", adminUser);
+            adminUserIds.push(adminUserId);
+        }
+
         // ---------------- categories data ------------------------
         const categoriesExists = await ctx.db.query("categories").first();
         if (categoriesExists){
