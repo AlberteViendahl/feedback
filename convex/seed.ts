@@ -140,7 +140,8 @@ export const seedDatabase = internalMutation({
 
         return { 
             seeded: true, 
-            workspaces: workspaceIds.length, 
+            workspaces: workspaceIds.length,
+            adminUsers: adminUserIds.length, 
             categories: categoryIds.length, 
             senders: senderIds.length, 
             platforms: platformIds.length, 
@@ -171,5 +172,36 @@ export const seedAttachments = internalMutation({
             sizeBytes: blob.size,
         });
         return { seeded: true };
+    },
+});
+// Deletes every row in every table, so seedDatabase can run fresh. Development data only.
+export const clearDatabase = internalMutation({
+    args: {},
+    handler: async (ctx) => {
+        // Attachments point to files in storage, so the files are deleted too.
+        for (const attachment of await ctx.db.query("attachments").collect()) {
+            await ctx.storage.delete(attachment.storageId);
+        }
+
+        const tables = [
+            "replies",
+            "attachments",
+            "tickets",
+            "senders",
+            "categories",
+            "platforms",
+            "adminUsers",
+            "workspaces",
+        ] as const;
+
+        const deleted: Record<string, number> = {};
+        for (const table of tables) {
+            const rows = await ctx.db.query(table).collect();
+            for (const row of rows) {
+                await ctx.db.delete(table, row._id);
+            }
+            deleted[table] = rows.length;
+        }
+        return { cleared: true, deleted };
     },
 });
