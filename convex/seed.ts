@@ -1,3 +1,4 @@
+import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 
 export const seedDatabase = internalMutation({
@@ -203,5 +204,79 @@ export const clearDatabase = internalMutation({
             deleted[table] = rows.length;
         }
         return { cleared: true, deleted };
+    },
+});
+
+// Adds many more tickets to the data that is already there, spread over every platform, for
+// testing with a full inbox. Run seedDatabase first. Can be run again to add more:
+//   npx convex run seed:seedMoreTickets '{"count": 200}'
+export const seedMoreTickets = internalMutation({
+    args: { count: v.optional(v.number()) },
+    handler: async (ctx, args) => {
+        const count = args.count ?? 50;
+        const platforms = await ctx.db.query("platforms").collect();
+        if (platforms.length === 0) throw new Error("Run seed:seedDatabase first");
+
+        const descriptions = [
+            "Siden indlæser meget langsomt i dag.",
+            "Jeg kan ikke logge ind med min nye adgangskode.",
+            "Eksport til CSV giver en tom fil.",
+            "Grafen viser forkerte tal for sidste uge.",
+            "Kunne I tilføje et mørkt tema?",
+            "Knappen 'Gem' reagerer ikke på mobil.",
+            "Det ville være fedt med notifikationer på e-mail.",
+            "Teksten bliver skåret af på små skærme.",
+            "Filteret nulstilles, når jeg skifter side.",
+            "Tak for den nye opdatering, den er super!",
+            "Billeder bliver ikke vist i rapporten.",
+            "Kan man dele et dashboard med en kollega?",
+        ];
+        const statuses = ["open", "open", "in_progress", "done"] as const;
+        const browsers = ["Chrome 131", "Firefox 133", "Safari 18", "Edge 131"];
+        const systems = ["macOS 15", "Windows 11", "iOS 18", "Android 15"];
+
+        // The new tickets continue after the highest number so far.
+        const newest = await ctx.db.query("tickets").order("desc").first();
+        let number = newest?.number ?? 0;
+
+        const ticketIds = [];
+        for (let i = 0; i < count; i++) {
+            // Take turns over the platforms, so every platform gets about as many tickets.
+            const platform = platforms[i % platforms.length];
+
+            // A sender and a category from the platform's own workspace.
+            const senders = await ctx.db
+                .query("senders")
+                .withIndex("by_workspaceId_and_userId", (q) => q.eq("workspaceId", platform.workspaceId))
+                .collect();
+            if (senders.length === 0) continue;
+            const categories = await ctx.db
+                .query("categories")
+                .withIndex("by_workspaceId", (q) => q.eq("workspaceId", platform.workspaceId))
+                .collect();
+
+            const status = statuses[i % statuses.length];
+            number += 1;
+            const ticketId = await ctx.db.insert("tickets", {
+                number,
+                platformId: platform._id,
+                senderId: senders[i % senders.length]._id,
+                // Every fifth ticket is left unsorted, as if the AI hasn't sorted it yet.
+                categoryId: categories.length > 0 && i % 5 !== 0 ? categories[i % categories.length]._id : undefined,
+                description: descriptions[i % descriptions.length],
+                status,
+                isRead: status !== "open" || i % 2 === 0,
+                githubIssueCreated: status === "in_progress",
+                completedAt: status === "done" ? Date.now() - (i % 30) * 24 * 60 * 60 * 1000 : undefined,
+                pageUrl: `https://${platform.slug}.example.com/side-${i % 7}`,
+                browser: browsers[i % browsers.length],
+                os: systems[i % systems.length],
+                screenWidth: i % 2 === 0 ? 1440 : 390,
+                screenHeight: i % 2 === 0 ? 900 : 844,
+            });
+            ticketIds.push(ticketId);
+        }
+
+        return { added: ticketIds.length, platforms: platforms.length };
     },
 });
