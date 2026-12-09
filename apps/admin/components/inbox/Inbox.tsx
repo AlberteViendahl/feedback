@@ -10,7 +10,9 @@ import { getCounts, getSelectedTicket, getVisibleTickets } from "@/lib/inbox/sel
 import { createInitialView, inboxViewReducer } from "@/lib/inbox/state";
 import { useNow } from "@/lib/inbox/use-now";
 import { getKeyNumbers } from "@/lib/tickets/key-numbers";
-import { createIssue, sendReply } from "@/lib/tickets/store";
+import { createIssue } from "@/lib/tickets/store";
+import { useCreateReply } from "@/lib/replies/useCreateReply";
+import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
 import { useTickets } from "@/lib/tickets/use-tickets";
 import { KeyNumbers } from "./KeyNumbers/KeyNumbers";
 import { SearchBar } from "./SearchBar/SearchBar";
@@ -26,6 +28,8 @@ import { TicketList } from "./TicketList/TicketList";
  */
 export function Inbox() {
   const tickets = useTickets();
+  const sendReply = useCreateReply();
+  const admin = useCurrentAdmin();
   const categories = useCategoriesStore((state) => state.categories);
   const platforms = usePlatformsStore((state) => state.platforms);
   const [view, dispatch] = useReducer(inboxViewReducer, undefined, createInitialView);
@@ -54,9 +58,10 @@ export function Inbox() {
 
   function handleSendReply() {
     const text = view.replyDraft.trim();
-    if (!selected || selected.replies.length > 0 || text === "") return;
-    // The clock is read in the event handler, never while rendering (spec 001 research R2).
-    sendReply(selected._id, text, Date.now());
+    
+    if (!selected || !admin || selected.replies.length > 0 || text === "") return;
+
+    sendReply({ticketId: selected._id, text, adminUserId: admin._id});
     dispatch({ type: "showNotice", notice: "reply-sent" });
   }
 

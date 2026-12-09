@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as adminUsers from "../adminUsers.js";
+import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as tickets from "../tickets.js";
 
@@ -18,6 +20,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  adminUsers: typeof adminUsers;
+  replies: typeof replies;
   seed: typeof seed;
   tickets: typeof tickets;
 }>;
