@@ -19,7 +19,7 @@ The same colours are used in every diagram, at every level.
 | Layout        | purple            | A `layout.tsx` in `app/`                                           |
 | Component     | green             | A React component in `components/` (or `next/react` built-in)      |
 | Zustand store | orange            | A Zustand store in `lib/` (none at the moment)                     |
-| Mock data     | grey, dashed edge | A mock-data module in `lib/` that stands in for the Convex backend |
+| Mock data     | grey, dashed edge | A mock-data module in `lib/` that stands in for Convex (none left)  |
 | Convex        | teal, hexagon     | The Convex backend: queries and mutations in `convex/`             |
 
 ```mermaid
@@ -112,8 +112,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  Convex{{"Convex: tickets, platforms, categories"}}:::convex
+  Convex{{"Convex: tickets, platforms, categories,<br/>workspace, admin"}}:::convex
 
   Root["RootLayout"]:::layout
   Admin["AdminLayout"]:::layout
@@ -133,9 +132,10 @@ flowchart TD
   Root --> Admin
   Root --> LoggedOut
   Root --> NotFound
-  MockWorkspace -- "mock: lib/mock-workspace.ts" --> Admin
-  Admin -- "props: user, menu, children" --> AppShell
-  Admin -- "props: workspace, user" --> SideMenu
+  Admin -- "props: menu, children" --> AppShell
+  Admin -- "renders, no props" --> SideMenu
+  Convex -- "convex: useCurrentAdmin" --> AppShell
+  Convex -- "convex: useCurrentWorkspace, useCurrentAdmin" --> SideMenu
   AppShell -- "children" --> Home
   AppShell -- "children" --> Platform
   AppShell -- "children" --> Settings
@@ -295,8 +295,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  Convex{{"Convex: tickets, replies, admin users, platforms, categories"}}:::convex
+  Convex{{"Convex: tickets, replies, admin users, platforms, categories, workspaces"}}:::convex
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -324,8 +323,9 @@ flowchart TD
   Provider["ConvexClientProvider"]:::component
   Root -- "props: children" --> Provider
   Provider -- "props: children" --> AdminLayout
-  MockWorkspace -- "mock: lib/mock-workspace.ts" --> AdminLayout
-  AdminLayout -- "props: user, menu, children" --> AppShell
+  AdminLayout -- "props: menu, children" --> AppShell
+  Convex -- "convex: useCurrentAdmin" --> AppShell
+  Convex -- "convex: useCurrentWorkspace, useCurrentAdmin" --> SideMenu
   AppShell -- "props: userName" --> TopBar
   AppShell -- "props: menu" --> SideMenu
   SideMenu -- "props: count, isActive" --> NavItem
@@ -507,7 +507,6 @@ platform and under `RootLayout` alone for any other unknown URL (see section 1, 
 
 ```mermaid
 flowchart TD
-  Sample[/"Sample data<br/>(stand-in for the database)"/]:::mock
   Frame["Admin frame"]:::layout
   Database{{"Database"}}:::convex
   Menu["Menu"]:::component
@@ -515,13 +514,13 @@ flowchart TD
   KeyNums["Key numbers"]:::component
   Settings["Settings"]:::component
 
-  Sample -- "workspace and user" --> Frame
+  Database -- "user's name" --> Frame
   Database -- "platform names" --> Menu
   Database -- "platform names" --> Inbox
   Database -- "categories" --> Settings
   Database -- "names, icons, colours" --> Inbox
   Settings -. "added, switched on/off" .-> Database
-  Frame -- "workspace and user" --> Menu
+  Database -- "workspace and user" --> Menu
   Database -- "number of new feedback" --> Menu
   Database -- "feedback" --> Inbox
   Inbox -- "new, in progress, done, bugs this week" --> KeyNums
@@ -539,14 +538,13 @@ All feedback lives in the database. The menu and the inbox both watch it, so whe
 changes a feedback, the menu's count of new feedback and the inbox's key numbers update at once.
 The platforms come from the database too, read by the menu and the inbox; nothing changes them
 yet. So do the categories: a category added in settings shows up in the inbox's category filter
-straight away. Only the workspace and user still come from sample data.
+straight away. The workspace and the user come from the database as well.
 
 <details>
 <summary>Level 2</summary>
 
 ```mermaid
 flowchart TD
-  MockWorkspace[/"mockWorkspace, mockUser"/]:::mock
   Convex{{"Convex"}}:::convex
   CategorySettings["CategorySettings"]:::component
   AdminLayout["AdminLayout"]:::layout
@@ -556,9 +554,8 @@ flowchart TD
   KeyNumbers["KeyNumbers"]:::component
   TicketDetail["TicketDetail"]:::component
 
-  MockWorkspace -- "mock" --> AdminLayout
   AdminLayout -- "props" --> AppShell
-  AdminLayout -- "props" --> SideMenu
+  Convex -- "convex" --> AppShell
   Convex -- "convex" --> SideMenu
   Convex -- "convex" --> Inbox
   Inbox -- "props" --> KeyNumbers
@@ -583,8 +580,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  Convex{{"Convex<br/>tickets, replies, adminUsers, platforms, categories"}}:::convex
+  Convex{{"Convex<br/>tickets, replies, adminUsers, platforms, categories, workspaces"}}:::convex
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -602,10 +598,10 @@ flowchart TD
   TicketList["TicketList"]:::component
   TicketDetail["TicketDetail"]:::component
 
-  MockWorkspace -- "mock: lib/mock-workspace.ts" --> AdminLayout
-  AdminLayout -- "props: user" --> AppShell
+  AdminLayout -- "props: menu, children" --> AppShell
+  Convex -- "convex: useCurrentAdmin" --> AppShell
   AppShell -- "props: userName" --> TopBar
-  AdminLayout -- "props: workspace, user" --> SideMenu
+  Convex -- "convex: useCurrentWorkspace, useCurrentAdmin" --> SideMenu
   Convex -- "convex: useTickets" --> SideMenu
   Convex -- "convex: useTickets, useCurrentAdmin" --> Inbox
   Inbox -- "props: search" --> SearchBar
@@ -643,8 +639,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  MockWorkspace[/"lib/mock-workspace.ts<br/>mockWorkspace, mockUser"/]:::mock
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle"}}:::convex
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent"}}:::convex
   PlatformHeading["PlatformHeading<br/>on /platforms/[platform]"]:::component
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
@@ -666,11 +661,11 @@ flowchart TD
   TicketDetail["TicketDetail"]:::component
   Sections["AttachmentList, ContextTable,<br/>ReplySection, ReplyActions"]:::component
 
-  MockWorkspace -- "mock: lib/mock-workspace.ts" --> AdminLayout
 
-  AdminLayout -- "props: user" --> AppShell
-  AppShell -- "props: userName" --> TopBar
-  AdminLayout -- "props: workspace, user" --> SideMenu
+  AdminLayout -- "props: menu, children" --> AppShell
+  Convex -- "convex: useCurrentAdmin → adminUsers.getCurrent<br/>admin's name" --> AppShell
+  AppShell -- "props: userName (undefined while loading)" --> TopBar
+  Convex -- "convex: useCurrentWorkspace → workspaces.getCurrent<br/>useCurrentAdmin → adminUsers.getCurrent" --> SideMenu
   Convex -- "convex: useTickets → tickets.getAll<br/>tickets (empty while loading) → getNewCounts" --> SideMenu
   Convex -- "convex: usePlatforms → platforms.getAll<br/>platforms → menu items, counts per platform" --> SideMenu
   Convex -- "convex: usePlatforms → platforms.getAll<br/>platforms → names, search" --> Inbox
@@ -707,9 +702,12 @@ flowchart TD
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
-There are two data sources: `AdminLayout` is the only reader of the workspace and user mock and
-passes them down as props, and everything else (tickets, platforms and categories) lives in the
-Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
+All data comes from the Convex database; no mock data is left. `AdminLayout` is a server
+component and cannot use hooks, so it passes no data down: `AppShell` reads the admin
+(`useCurrentAdmin`, for the top bar's avatar) and `SideMenu` reads the admin and the workspace
+(`useCurrentWorkspace`, `lib/workspaces/useCurrentWorkspace.ts`, which wraps
+`workspaces.getCurrent`) themselves. Until they have loaded, the menu leaves out the workspace
+item and the user block, and the top bar leaves out the avatar. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
 `useQuery(api.tickets.getAll)`, which returns the current admin's workspace's tickets (through the
 workspace's platforms, as a ticket has no `workspaceId` of its own) with their sender, attachments
 and replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived from that query's
