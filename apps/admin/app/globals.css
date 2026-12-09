@@ -128,7 +128,6 @@
   --swatch-gap: 28px;
 
   /* Feedback inbox (Figma node 323:1906) */
-  --inbox-height: 769px;
   --inbox-gap: 17px;
   --inbox-toolbar-gap: 12px;
 }
@@ -924,7 +923,7 @@ body {
   .inbox__panel {
     display: flex;
     flex-direction: column;
-    height: var(--inbox-height);
+    min-height: 0;
   }
 
   .inbox__scroll {
@@ -933,14 +932,38 @@ body {
     overflow-y: auto;
   }
 
-  /* Tablet widths and below: the detail panel moves under the list, and both grow with their content. */
+  /* Desktop: the inbox fills the window exactly. The frame is one window tall and nothing on the
+     page scrolls; the search bar, key numbers and toolbar take what they need, and the two cards
+     share the rest, each scrolling inside itself (the ticket with its buttons pinned). */
+  @media (width >= theme(--breakpoint-xl)) {
+    .app-shell:has(.inbox) {
+      height: 100dvh;
+      min-height: 0;
+    }
+
+    .app-shell__content:has(> .inbox) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .inbox {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .inbox__columns {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+    }
+  }
+
+  /* Tablet widths and below: the detail panel moves under the list, both grow with their content,
+     and the page scrolls as usual. */
   @media (width < theme(--breakpoint-xl)) {
     .inbox__columns {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .inbox__panel {
-      height: auto;
     }
   }
 
@@ -1346,10 +1369,11 @@ body {
     border-color: var(--danger-fg);
   }
 
-  /* Icon choices: four per row, the chosen one highlighted (Figma 420:2582). */
+  /* Icon choices: three per row, the chosen one highlighted (Figma 420:2582 has four, but then
+     the longest labels, such as "Vedhæftning", don't fit in the 480px modal). */
   .icon-choices {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-top: 12px;
   }
