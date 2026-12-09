@@ -764,9 +764,9 @@ Unclear in the code:
 
 - There is no login yet: "the current admin" is simply the first admin user, so every visitor
   sees that admin's workspace.
-- `lib/tickets/state.ts` (the old `ticketsReducer`), `categoriesReducer` in
-  `lib/categories/state.ts`, `lib/mock-feedback.ts` and the old `Ticket` type in `lib/types.ts`
-  are no longer used by the app, only by tests.
+- `categoriesReducer` in `lib/categories/state.ts` is no longer used by the app, only by its
+  tests. The old hand-written `Ticket` type in `lib/types.ts` is only used by `StatusBadge`, for
+  the type of a status.
 - The side menu shows unread counts per platform, but `/platforms/[platform]` does not read the
   tickets or filter them yet; it is a placeholder.
 

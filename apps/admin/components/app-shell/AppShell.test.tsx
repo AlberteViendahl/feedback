@@ -3,14 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppShell } from "./AppShell";
 
-const user = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
-
 // jsdom applies no CSS, so these tests cover state, focus and inert. The drawer's
 // slide-in and the breakpoint are checked in the browser.
 function renderShell() {
   const { container } = render(
     <AppShell
-      user={user}
       menu={
         <nav aria-label="Hovedmenu">
           <a href="#indstillinger">Indstillinger</a>

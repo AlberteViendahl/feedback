@@ -2,21 +2,15 @@ import { render, screen, within } from "@testing-library/react";
 import { usePathname } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTicket } from "@/lib/inbox/test-fixtures";
-import { useTicketsStore } from "@/lib/tickets/store";
-import type { AdminUser, Platform, Ticket, Workspace } from "@/lib/types";
+import { setQueryResult } from "@/lib/test-convex";
+import type { ConvexTicket, Platform } from "@/lib/types";
 import { SideMenu } from "./SideMenu";
 
 vi.mock("next/navigation", () => ({ usePathname: vi.fn() }));
 
-const workspace: Workspace = {
-  _id: "ws",
-  name: "Organic Growth",
-};
-const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
-
-function unread(id: string, platform: Platform["_id"]): Ticket {
-  const base = makeTicket({ _id: id });
-  return { ...base, platformId: platform };
+// The workspace (Organic Growth), admin (Hussein, Admin) and platforms come from the test fixtures.
+function unread(id: string, platform: Platform["_id"]): ConvexTicket {
+  return makeTicket({ _id: id, platformId: platform });
 }
 
 // Four unread tickets: three from GEOtracking, one from SimpleSERP.
@@ -29,18 +23,18 @@ const tickets = [
 
 beforeEach(() => {
   vi.mocked(usePathname).mockReset();
-  useTicketsStore.setState({ tickets });
+  setQueryResult("tickets:getAll", tickets);
 });
 
 function renderMenu(activeHref: string | null = "/") {
-  render(<SideMenu workspace={workspace} user={user} activeHref={activeHref} />);
+  render(<SideMenu activeHref={activeHref} />);
   return screen.getByRole("navigation", { name: "Hovedmenu" });
 }
 
 /** No activeHref, so the menu reads the (mocked) URL itself. */
 function renderAtUrl(pathname: string) {
   vi.mocked(usePathname).mockReturnValue(pathname);
-  render(<SideMenu workspace={workspace} user={user} />);
+  render(<SideMenu />);
 }
 
 function link(name: string | RegExp) {
