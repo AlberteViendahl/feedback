@@ -15,6 +15,7 @@ import type * as platforms from "../platforms.js";
 import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as tickets from "../tickets.js";
+import type * as workspaces from "../workspaces.js";
 
 import type {
   ApiFromModules,
@@ -30,6 +31,7 @@ declare const fullApi: ApiFromModules<{
   replies: typeof replies;
   seed: typeof seed;
   tickets: typeof tickets;
+  workspaces: typeof workspaces;
 }>;
 
 /**
