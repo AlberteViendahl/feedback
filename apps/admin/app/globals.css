@@ -1346,10 +1346,11 @@ body {
     border-color: var(--danger-fg);
   }
 
-  /* Icon choices: four per row, the chosen one highlighted (Figma 420:2582). */
+  /* Icon choices: three per row, the chosen one highlighted (Figma 420:2582 has four, but then
+     the longest labels, such as "Vedhæftning", don't fit in the 480px modal). */
   .icon-choices {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-top: 12px;
   }
