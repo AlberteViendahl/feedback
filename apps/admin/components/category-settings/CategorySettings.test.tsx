@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { describe, expect, it } from "vitest";
+import { fixtureCategories } from "@/lib/inbox/test-fixtures";
+import { getMutation, setQueryResult } from "@/lib/test-convex";
 import { CategorySettings } from "./CategorySettings";
 
 const list = () => within(screen.getByRole("region", { name: "Kategorier" })).getByRole("list");
@@ -28,25 +30,34 @@ describe("CategorySettings – adding (US1)", () => {
     expect(screen.getByRole("dialog", { name: "Tilføj ny kategori" })).toBeTruthy();
   });
 
-  it("adds the category last with its icon and colour, then focuses the button (FR-006, FR-011)", async () => {
+  it("sends the new category to Convex, then closes the dialog and focuses the button (FR-006, FR-011)", async () => {
     render(<CategorySettings />);
     await openAndFill("Forbedring");
     await userEvent.click(screen.getByRole("button", { name: "Tilføj kategori" }));
 
+    expect(getMutation("categories:create")).toHaveBeenCalledWith({ name: "Forbedring", icon: "inbox", color: "blue" });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(names()).toEqual(["Fejl", "Forslag", "Generel feedback", "Forbedring"]);
-    const added = within(list()).getAllByRole("listitem").at(-1)!;
-    expect(added.querySelector(".category-badge")?.className).toBe("category-badge category-badge--blue");
     expect(document.activeElement).toBe(addButton());
   });
 
-  it("keeps an added category when the card is shown again in the same session (Story 1-6)", async () => {
-    const { unmount } = render(<CategorySettings />);
+  it("keeps the dialog open when Convex refuses the category", async () => {
+    getMutation("categories:create").mockRejectedValueOnce(new Error("A category with that name already exists"));
+    render(<CategorySettings />);
     await openAndFill("Forbedring");
     await userEvent.click(screen.getByRole("button", { name: "Tilføj kategori" }));
-    unmount();
+
+    expect(screen.getByRole("dialog", { name: "Tilføj ny kategori" })).toBeTruthy();
+  });
+
+  it("shows an added category last, with its icon and colour (Story 1-6)", () => {
+    setQueryResult("categories:getAll", [
+      ...fixtureCategories,
+      { ...fixtureCategories[0], _id: "c1", name: "Forbedring", icon: "inbox", color: "blue" },
+    ]);
     render(<CategorySettings />);
-    expect(names()).toContain("Forbedring");
+    expect(names()).toEqual(["Fejl", "Forslag", "Generel feedback", "Forbedring"]);
+    const added = within(list()).getAllByRole("listitem").at(-1)!;
+    expect(added.querySelector(".category-badge")?.className).toBe("category-badge category-badge--blue");
   });
 });
 
@@ -93,21 +104,20 @@ describe("CategorySettings – switching on and off (US3)", () => {
     ]);
   });
 
-  it("adds new categories switched on", async () => {
+  it("asks Convex to switch the clicked category, and only that one", async () => {
     render(<CategorySettings />);
-    await openAndFill("Forbedring");
-    await userEvent.click(screen.getByRole("button", { name: "Tilføj kategori" }));
-    expect(switchFor("Forbedring").getAttribute("aria-checked")).toBe("true");
+    await userEvent.click(switchFor("Generel feedback"));
+    expect(getMutation("categories:toggle")).toHaveBeenCalledTimes(1);
+    expect(getMutation("categories:toggle")).toHaveBeenCalledWith({ id: "general" });
   });
 
-  it("switches one category off and keeps it off when shown again", async () => {
-    const { unmount } = render(<CategorySettings />);
-    await userEvent.click(switchFor("Generel feedback"));
-    expect(switchFor("Generel feedback").getAttribute("aria-checked")).toBe("false");
-    expect(switchFor("Fejl").getAttribute("aria-checked")).toBe("true");
-
-    unmount();
+  it("shows a category that is switched off as off", () => {
+    setQueryResult(
+      "categories:getAll",
+      fixtureCategories.map((category) => (category._id === "general" ? { ...category, isEnabled: false } : category)),
+    );
     render(<CategorySettings />);
     expect(switchFor("Generel feedback").getAttribute("aria-checked")).toBe("false");
+    expect(switchFor("Fejl").getAttribute("aria-checked")).toBe("true");
   });
 });

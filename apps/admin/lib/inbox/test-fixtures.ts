@@ -1,4 +1,4 @@
-import type { Category, ConvexTicket, Platform } from "@/lib/types";
+import type { AdminUser, Category, ConvexTicket, Platform, Workspace } from "@/lib/types";
 
 // Small, readable tickets, platforms and categories for unit and component tests. The app reads
 // all of these from Convex; tests use these fixed ones instead, with short readable ids.
@@ -137,3 +137,14 @@ export const fixtureCategories: Category[] = [
     isEnabled: true,
   },
 ];
+
+/** The test workspace, in the shape of a Convex `workspaces` row. */
+export const fixtureWorkspace: Workspace = { _id: "ws_organic_growth", name: "Organic Growth" };
+
+/** The test admin, in the shape of a Convex `adminUsers` row. */
+export const fixtureAdmin: AdminUser = {
+  _id: "admin_hussein",
+  name: "Hussein",
+  role: "Admin",
+  workspaceId: "ws_organic_growth",
+};
