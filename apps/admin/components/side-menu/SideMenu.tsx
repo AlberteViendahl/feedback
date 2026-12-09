@@ -39,7 +39,7 @@ function PlatformIcon({ platform }: { platform: Platform }) {
   );
 }
 
-/** The main menu, with live counts from the ticket store and the current page highlighted. */
+/** The main menu, with live counts from Convex and the current page highlighted. */
 export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
   // Hooks must run before the early return below (React's rules of hooks).
   const tickets = useTickets() ?? [];

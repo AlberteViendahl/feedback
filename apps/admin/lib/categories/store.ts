@@ -7,7 +7,7 @@ type CategoriesState = { categories: Category[] };
 
 /**
  * The workspace's categories for this session, shared by the settings page and the inbox
- * (spec 006). Client-only, like the ticket store: nothing writes to it while rendering, and only
+ * (spec 006). Client-only: nothing writes to it while rendering, and only
  * `state.categories` is selected. Replace with Convex queries later.
  */
 export const useCategoriesStore = create<CategoriesState>()(() => ({ categories: mockCategories }));

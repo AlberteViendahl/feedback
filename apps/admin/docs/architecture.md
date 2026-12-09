@@ -20,6 +20,7 @@ The same colours are used in every diagram, at every level.
 | Component     | green             | A React component in `components/` (or `next/react` built-in)      |
 | Zustand store | orange            | A Zustand store in `lib/`                                          |
 | Mock data     | grey, dashed edge | A mock-data module in `lib/` that stands in for the Convex backend |
+| Convex        | teal, hexagon     | The Convex backend: queries and mutations in `convex/`             |
 
 ```mermaid
 flowchart LR
@@ -28,16 +29,18 @@ flowchart LR
   C[Component]:::component
   S[(Zustand store)]:::store
   M[/Mock data/]:::mock
+  X{{Convex backend}}:::convex
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 In the data-flow diagrams, solid arrows carry data down to where it is shown; dashed arrows carry
-changes back up to the store.
+changes back up to a store or to the Convex backend.
 
 ## 1. Pages and routes
 
@@ -66,6 +69,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 Every page sits in one base frame; the inbox, the settings page and the empty platform pages also
@@ -98,6 +102,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 </details>
@@ -108,10 +113,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  MockFeedback[/"lib/mock-feedback.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
   MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
-  Store[("useTicketsStore")]:::store
+  Convex{{"Convex: tickets"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
   PlatformStore[("usePlatformsStore")]:::store
 
@@ -127,7 +131,6 @@ flowchart TD
   CategorySettings["CategorySettings"]:::component
 
   LoggedOut["/logged-out"]:::page
-  ResetTickets["ResetTickets"]:::component
   NotFound["not-found"]:::page
 
   Root --> Admin
@@ -143,16 +146,12 @@ flowchart TD
   AppShell -. "children, for notFound() in (admin)" .-> NotFound
   Home --> Inbox
   Settings --> CategorySettings
-  LoggedOut --> ResetTickets
 
-  MockFeedback -- "mock: lib/mock-feedback.ts" --> Store
-  Store -- "zustand: useTicketsStore" --> SideMenu
-  Store -- "zustand: useTicketsStore" --> Inbox
-  ResetTickets -. "zustand: useTicketsStore" .-> Store
+  Convex -- "convex: useTickets" --> SideMenu
+  Convex -- "convex: useTickets" --> Inbox
   MockCategories -- "mock: lib/mock-categories.ts" --> CategoryStore
   CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
   CategoryStore -- "zustand: useCategoriesStore" --> Inbox
-  ResetTickets -. "zustand: useCategoriesStore" .-> CategoryStore
   MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
   PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
   PlatformStore -- "zustand: usePlatformsStore" --> Inbox
@@ -163,6 +162,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 </details>
@@ -195,6 +195,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 The `(admin)` route group decides whether a page gets the side menu: everything inside it is
@@ -241,6 +242,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 Every page sits inside the connection to the Convex backend. The admin frame puts a menu (and a top bar on small screens) around the page. The inbox shows a
@@ -287,6 +289,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 </details>
@@ -297,10 +300,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  MockFeedback[/"lib/mock-feedback.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
   MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
-  Store[("useTicketsStore")]:::store
+  Convex{{"Convex: tickets, replies, admin users"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
   PlatformStore[("usePlatformsStore")]:::store
 
@@ -338,9 +340,10 @@ flowchart TD
   SideMenu -- "props: user, workspaceName" --> UserBlock
   AppShell -- "props: children" --> Home
   Home --> Inbox
-  MockFeedback -- "mock: lib/mock-feedback.ts" --> Store
-  Store -- "zustand: useTicketsStore" --> SideMenu
-  Store -- "zustand: useTicketsStore" --> Inbox
+  Convex -- "convex: useTickets" --> SideMenu
+  Convex -- "convex: useTickets, useCurrentAdmin" --> Inbox
+  Inbox -. "convex: useCreateReply, useCreateIssue" .-> Convex
+  TicketDetail -. "convex: useMarkRead" .-> Convex
   Inbox -- "props" --> SearchBar
   Inbox -- "props" --> KeyNumbers
   Inbox -- "props" --> Toolbar
@@ -364,6 +367,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 </details>
@@ -463,8 +467,6 @@ flowchart TD
 
   subgraph NoMenu["Outside (admin): RootLayout and ConvexClientProvider only"]
     LoggedOut["/logged-out"]:::page
-    ResetTickets["ResetTickets<br/>renders nothing"]:::component
-    LoggedOut --> ResetTickets
   end
 
   NotFound["not-found<br/>with or without the menu"]:::page
@@ -480,13 +482,17 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
-`RootLayout` wraps every page in `ConvexClientProvider`, a client component that creates one `ConvexReactClient` (a WebSocket to the Convex backend, URL from `NEXT_PUBLIC_CONVEX_URL`) and shares it through `ConvexProvider`, so any client component below can call Convex hooks. No component reads from Convex yet. `SideMenu` renders itself up to three times: `AdminLayout` wraps it in `<Suspense>` because
+`RootLayout` wraps every page in `ConvexClientProvider`, a client component that creates one `ConvexReactClient` (a WebSocket to the Convex backend, URL from `NEXT_PUBLIC_CONVEX_URL`) and shares it through `ConvexProvider`, so any client component below can call Convex hooks. `SideMenu` and `Inbox` read the tickets
+from Convex, and `Inbox` and `TicketDetail` change them through Convex mutations (see section 3).
+`SideMenu` renders itself up to three times: `AdminLayout` wraps it in `<Suspense>` because
 `usePathname` can suspend on unknown platform URLs, so the fallback is the same menu with nothing
 highlighted, and the real one hands off to `SideMenuAtCurrentUrl`, which reads the URL and renders
-`SideMenu` again with `activeHref` set. `Inbox` reads and changes tickets through the store and
-keeps its own view state, while its children get props only
+`SideMenu` again with `activeHref` set. `Inbox` reads the tickets and keeps its own view state,
+and shows "Indlæser…" instead of the inbox until the tickets have arrived. Its children get
+props only, except `TicketDetail`, which marks the open ticket as read itself
 (`KeyNumbers` is a plain list of four cards above the toolbar, with no buttons or links), and
 both `ReplySection` and `ReplyActions` are exported from the same file,
 `components/inbox/ReplySection/ReplySection.tsx`. On `/settings`, `CategorySettings` reads the
@@ -506,7 +512,7 @@ platform and under `RootLayout` alone for any other unknown URL (see section 1, 
 flowchart TD
   Sample[/"Sample data<br/>(stand-in for the database)"/]:::mock
   Frame["Admin frame"]:::layout
-  Memory[("Shared feedback memory")]:::store
+  Database{{"Database"}}:::convex
   CategoryMemory[("Shared category memory")]:::store
   PlatformMemory[("Shared platform memory")]:::store
   Menu["Menu"]:::component
@@ -515,7 +521,6 @@ flowchart TD
   Settings["Settings"]:::component
 
   Sample -- "workspace and user" --> Frame
-  Sample -- "feedback" --> Memory
   Sample -- "categories" --> CategoryMemory
   Sample -- "platforms" --> PlatformMemory
   PlatformMemory -- "platform names" --> Menu
@@ -524,23 +529,24 @@ flowchart TD
   CategoryMemory -- "names, icons, colours" --> Inbox
   Settings -. "added, switched on/off" .-> CategoryMemory
   Frame -- "workspace and user" --> Menu
-  Memory -- "number of new feedback" --> Menu
-  Memory -- "feedback" --> Inbox
+  Database -- "number of new feedback" --> Menu
+  Database -- "feedback" --> Inbox
   Inbox -- "new, in progress, done, bugs this week" --> KeyNums
-  Inbox -. "read, replied, issue created" .-> Memory
+  Inbox -. "read, replied, issue created" .-> Database
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
-All feedback lives in one shared memory filled from sample data, so when the inbox changes a
-feedback, the menu's count of new feedback and the inbox's key numbers update at once. Categories
-live in a second shared memory: a category added in settings shows up in the inbox's category
-filter straight away. The platforms live in a third shared memory, read by the menu and the
-inbox; nothing changes them yet.
+All feedback lives in the database. The menu and the inbox both watch it, so when the inbox
+changes a feedback, the menu's count of new feedback and the inbox's key numbers update at once.
+Categories and platforms still come from sample data. Categories live in a shared memory: a
+category added in settings shows up in the inbox's category filter straight away. The platforms
+live in a second shared memory, read by the menu and the inbox; nothing changes them yet.
 
 <details>
 <summary>Level 2</summary>
@@ -548,11 +554,10 @@ inbox; nothing changes them yet.
 ```mermaid
 flowchart TD
   MockWorkspace[/"mockWorkspace, mockUser"/]:::mock
-  MockFeedback[/"mockFeedback"/]:::mock
   MockCategories[/"mockCategories"/]:::mock
   MockPlatforms[/"mockPlatforms"/]:::mock
   PlatformStore[("usePlatformsStore")]:::store
-  Store[("useTicketsStore")]:::store
+  Convex{{"Convex"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
   CategorySettings["CategorySettings"]:::component
   AdminLayout["AdminLayout"]:::layout
@@ -560,22 +565,21 @@ flowchart TD
   SideMenu["SideMenu"]:::component
   Inbox["Inbox"]:::component
   KeyNumbers["KeyNumbers"]:::component
-  ResetTickets["ResetTickets<br/>on log-out"]:::component
+  TicketDetail["TicketDetail"]:::component
 
   MockWorkspace -- "mock" --> AdminLayout
   AdminLayout -- "props" --> AppShell
   AdminLayout -- "props" --> SideMenu
-  MockFeedback -- "mock" --> Store
-  Store -- "zustand" --> SideMenu
-  Store -- "zustand" --> Inbox
+  Convex -- "convex" --> SideMenu
+  Convex -- "convex" --> Inbox
   Inbox -- "props" --> KeyNumbers
-  Inbox -. "zustand" .-> Store
-  ResetTickets -. "zustand" .-> Store
+  Inbox -- "props" --> TicketDetail
+  Inbox -. "convex" .-> Convex
+  TicketDetail -. "convex" .-> Convex
   MockCategories -- "mock" --> CategoryStore
   CategoryStore -- "zustand" --> CategorySettings
   CategoryStore -- "zustand" --> Inbox
   CategorySettings -. "zustand" .-> CategoryStore
-  ResetTickets -. "zustand" .-> CategoryStore
   MockPlatforms -- "mock" --> PlatformStore
   PlatformStore -- "zustand" --> SideMenu
   PlatformStore -- "zustand" --> Inbox
@@ -585,6 +589,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 </details>
@@ -595,10 +600,9 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  MockFeedback[/"lib/mock-feedback.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
   MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
-  Store[("useTicketsStore")]:::store
+  Convex{{"Convex<br/>tickets, replies, adminUsers"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
   PlatformStore[("usePlatformsStore")]:::store
 
@@ -617,22 +621,20 @@ flowchart TD
   Toolbar["Toolbar"]:::component
   TicketList["TicketList"]:::component
   TicketDetail["TicketDetail"]:::component
-  ResetTickets["ResetTickets"]:::component
 
   MockWorkspace -- "mock: lib/mock-workspace.ts" --> AdminLayout
   AdminLayout -- "props: user" --> AppShell
   AppShell -- "props: userName" --> TopBar
   AdminLayout -- "props: workspace, user" --> SideMenu
-  MockFeedback -- "mock: lib/mock-feedback.ts" --> Store
-  Store -- "zustand: useTicketsStore" --> SideMenu
-  Store -- "zustand: useTicketsStore" --> Inbox
+  Convex -- "convex: useTickets" --> SideMenu
+  Convex -- "convex: useTickets, useCurrentAdmin" --> Inbox
   Inbox -- "props: search" --> SearchBar
   Inbox -- "props: key numbers" --> KeyNumbers
   Inbox -- "props: filters, counts" --> Toolbar
   Inbox -- "props: visible tickets" --> TicketList
   Inbox -- "props: selected ticket" --> TicketDetail
-  Inbox -. "zustand: useTicketsStore" .-> Store
-  ResetTickets -. "zustand: useTicketsStore" .-> Store
+  Inbox -. "convex: useCreateReply, useCreateIssue" .-> Convex
+  TicketDetail -. "convex: useMarkRead" .-> Convex
   MockCategories -- "mock: lib/mock-categories.ts" --> CategoryStore
   CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
   CategoryStore -- "zustand: useCategoriesStore" --> Inbox
@@ -643,7 +645,6 @@ flowchart TD
   CategoryRow -. "props: onToggle" .-> CategorySettings
   AddCategoryModal -. "props: onAdd, onClose" .-> CategorySettings
   CategorySettings -. "zustand: useCategoriesStore" .-> CategoryStore
-  ResetTickets -. "zustand: useCategoriesStore" .-> CategoryStore
   MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
   PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
   PlatformStore -- "zustand: usePlatformsStore" --> Inbox
@@ -654,6 +655,7 @@ flowchart TD
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 </details>
@@ -664,8 +666,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts<br/>mockWorkspace, mockUser"/]:::mock
-  MockFeedback[/"lib/mock-feedback.ts<br/>mockFeedback"/]:::mock
-  Store[("useTicketsStore<br/>lib/tickets/store.ts<br/>{ tickets }")]:::store
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll, markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent"}}:::convex
   MockCategories[/"lib/mock-categories.ts<br/>mockCategories"/]:::mock
   CategoryStore[("useCategoriesStore<br/>lib/categories/store.ts<br/>{ categories }")]:::store
   MockPlatforms[/"lib/mock-platforms.ts<br/>mockPlatforms"/]:::mock
@@ -690,32 +691,30 @@ flowchart TD
   TicketDetail["TicketDetail"]:::component
   Sections["AttachmentList, ContextTable,<br/>ReplySection, ReplyActions"]:::component
 
-  ResetTickets["ResetTickets<br/>on /logged-out"]:::component
-
   MockWorkspace -- "mock: lib/mock-workspace.ts" --> AdminLayout
-  MockFeedback -- "mock: lib/mock-feedback.ts<br/>initial state" --> Store
 
   AdminLayout -- "props: user" --> AppShell
   AppShell -- "props: userName" --> TopBar
   AdminLayout -- "props: workspace, user" --> SideMenu
-  Store -- "zustand: useTicketsStore<br/>tickets → getNewCounts" --> SideMenu
+  Convex -- "convex: useTickets → tickets.getAll<br/>tickets (empty while loading) → getNewCounts" --> SideMenu
   MockPlatforms -- "mock: lib/mock-platforms.ts<br/>initial state" --> PlatformStore
   PlatformStore -- "zustand: usePlatformsStore<br/>platforms → menu items, counts per platform" --> SideMenu
   PlatformStore -- "zustand: usePlatformsStore<br/>platforms → names, search" --> Inbox
   SideMenu -- "props: href, label, count, isActive" --> NavItem
   SideMenu -- "props: user, workspaceName" --> UserBlock
 
-  Store -- "zustand: useTicketsStore<br/>tickets" --> Inbox
+  Convex -- "convex: useTickets → tickets.getAll<br/>tickets with sender, attachments, replies" --> Inbox
+  Convex -- "convex: useCurrentAdmin → adminUsers.getCurrent<br/>admin" --> Inbox
   Inbox -- "props: search" --> SearchBar
-  Inbox -- "props: numbers<br/>getKeyNumbers(tickets, now)" --> KeyNumbers
+  Inbox -- "props: numbers<br/>getKeyNumbers(tickets, categories, now)" --> KeyNumbers
   Inbox -- "props: filters, sortOrder, counts" --> Toolbar
   Inbox -- "props: visible tickets, platforms, selectedId, now" --> TicketList
   TicketList -- "props: ticket, category, platform, isSelected, now" --> TicketRow
   Inbox -- "props: selected ticket, its category and platform, replyDraft, notice" --> TicketDetail
   TicketDetail -- "props: ticket fields" --> Sections
 
-  Inbox -. "zustand: useTicketsStore<br/>markRead, sendReply (sets completedAt), createIssue" .-> Store
-  ResetTickets -. "zustand: useTicketsStore<br/>resetTickets" .-> Store
+  Inbox -. "convex: useCreateReply → replies.create (sets status done, completedAt)<br/>useCreateIssue → tickets.createIssue" .-> Convex
+  TicketDetail -. "convex: useMarkRead → tickets.markRead" .-> Convex
 
   MockCategories -- "mock: lib/mock-categories.ts<br/>initial state" --> CategoryStore
   CategoryStore -- "zustand: useCategoriesStore<br/>categories" --> CategorySettings
@@ -725,37 +724,47 @@ flowchart TD
   CategorySettings -- "props: category, onToggle" --> CategoryRow
   CategorySettings -- "props: categories, onAdd, onClose" --> AddCategoryModal
   CategorySettings -. "zustand: useCategoriesStore<br/>addCategory, toggleCategory" .-> CategoryStore
-  ResetTickets -. "zustand: useCategoriesStore<br/>resetCategories" .-> CategoryStore
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
   classDef component fill:#DCFCE7,stroke:#15803D,color:#14532D
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
+  classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
 There are four data sources: `AdminLayout` is the only reader of the workspace and user mock and
-passes them down as props, categories and platforms live in their own Zustand stores, and ticket data lives in
-one Zustand store, `useTicketsStore`, which
-is seeded from `mockFeedback` and read by both the side menu (unread counts) and the inbox, so
-opening a ticket updates the menu count at once. All ticket changes go through the store's action
-functions (`markRead`, `sendReply`, `createIssue`, `resetTickets`), which run the pure
-`ticketsReducer` in `lib/tickets/state.ts`; `Inbox` calls them directly, and its children only
-get callbacks from `Inbox`. The key numbers are not stored anywhere: `Inbox` counts them on every
-render with the pure `getKeyNumbers` (`lib/tickets/key-numbers.ts`) from all tickets and the
-current time (`useNow`), never from the filtered list, so search and filters do not change them;
-"done in the last 30 days" uses the `completedAt` that `sendReply` sets. Search, filters, sort order, the open ticket, the
-reply draft and the notice are local `useReducer` state in `Inbox` (`lib/inbox/state.ts`), flow
-down as props, and reset when the page is hidden; the highlighted menu item comes from the URL
-(`usePathname`), not from any store.
+passes them down as props, categories and platforms live in their own Zustand stores, and ticket
+data lives in the Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
+`useQuery(api.tickets.getAll)`, which returns every ticket with its sender, attachments and
+replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived from that query's
+return type. `SideMenu` (unread counts) and `Inbox` both call `useTickets`; the Convex client
+shares one live subscription between them, so opening a ticket updates the menu count at once.
+While the tickets load, `Inbox` shows "Indlæser…" and `SideMenu` counts an empty list.
+
+Ticket changes are Convex mutations, each behind a small hook: `TicketDetail` calls
+`tickets.markRead` (`useMarkRead`) when an unread ticket is opened; `Inbox` calls
+`replies.create` (`useCreateReply`), which inserts the reply and sets the ticket's status to done
+and `completedAt`, and `tickets.createIssue` (`useCreateIssue`), which sets `githubIssueCreated`
+and moves an unfinished ticket to in progress. Both show their success notice only after the
+mutation resolves, and a failure notice if it throws. A reply needs the replying admin's id, which
+`Inbox` gets from `useCurrentAdmin` (`adminUsers.getCurrent`); until there is a login, that query
+returns the first admin user. The key numbers are not stored anywhere: `Inbox` counts them on
+every render with the pure `getKeyNumbers` (`lib/tickets/key-numbers.ts`) from all tickets, the
+categories and the current time (`useNow`), never from the filtered list, so search and filters
+do not change them; "done in the last 30 days" uses the `completedAt` that `replies.create` sets.
+Search, filters, sort order, the open ticket, the reply draft and the notice are local
+`useReducer` state in `Inbox` (`lib/inbox/state.ts`), flow down as props, and reset when the page
+is hidden; the highlighted menu item comes from the URL (`usePathname`), not from any store.
 
 Categories (spec 006) live in `useCategoriesStore`, seeded from `mockCategories`. A ticket's
-`category` is a category `_id`; `Inbox` reads the store and passes the categories to `Toolbar`
+`categoryId` is a category `_id`; `Inbox` reads the store and passes the categories to `Toolbar`
 (filter options, every category, on or off) and to `TicketList`/`TicketRow` and `TicketDetail`
-(name, icon, colour). `CategorySettings` changes them through `addCategory` and `toggleCategory`,
+(name, icon, colour). A ticket counts as a bug when its category's icon is `bug`.
+`CategorySettings` changes the categories through `addCategory` and `toggleCategory`,
 which run the pure `categoriesReducer` (`lib/categories/state.ts`); `validateCategoryName` there
 refuses blank and duplicate names. The on/off switch only records whether the future AI may use a
-category; the inbox ignores it. `ResetTickets` on `/logged-out` resets both stores.
+category; the inbox ignores it.
 
 Platforms live in `usePlatformsStore`, seeded from `mockPlatforms`; nothing changes them yet, so
 the store has no actions. A ticket's `platformId` is a platform `_id`. `SideMenu` lists the
@@ -768,14 +777,18 @@ icon gets the GEOtracking one.
 
 Unclear in the code:
 
-- `lib/mock-feedback.ts` says "Only app/page.tsx may import this (Constitution V)", but no
-  `app/page.tsx` exists (the inbox is `app/(admin)/page.tsx`), and the actual importer is
-  `lib/tickets/store.ts`. The comment looks stale; whether the store is the intended exception is
-  not stated.
-- The store has no persistence middleware, so a full page reload also brings back the mock data;
-  the code only documents the explicit reset on `/logged-out`. Whether reload-resets are intended
-  is not written down.
+- The tickets come from Convex, but categories and platforms are still mock data with mock ids.
+  A Convex ticket's `categoryId` and `platformId` therefore match no entry in the stores, so the
+  inbox shows no category badges or platform names, and the bug key numbers stay at 0, until
+  categories and platforms also come from Convex.
+- `tickets.getAll` returns every ticket in every workspace and checks no login; scoping to the
+  admin's workspace is not done yet.
+- Nothing resets the category store on log-out any more (`ResetTickets` did this until it was
+  removed with the old ticket store). The store has no persistence middleware, so a full page
+  reload still brings back the mock categories.
+- `lib/tickets/state.ts` (the old `ticketsReducer`), `lib/mock-feedback.ts` and the old `Ticket`
+  type in `lib/types.ts` are no longer used by the app, only by tests.
 - The side menu shows unread counts per platform, but `/platforms/[platform]` does not read the
-  store or filter tickets yet; it is a placeholder.
+  tickets or filter them yet; it is a placeholder.
 
 </details>

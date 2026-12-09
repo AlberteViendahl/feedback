@@ -22,9 +22,9 @@ import { TicketList } from "./TicketList/TicketList";
 
 
 /**
- * The inbox, reading and changing tickets through the shared ticket store (with Convex, swap the
- * store for queries). Only the view (search, filters, open ticket, draft, notice) is kept here,
- * and it resets whenever the inbox is hidden or remounts.
+ * The inbox, reading tickets from Convex and changing them through Convex mutations. Only the
+ * view (search, filters, open ticket, draft, notice) is kept here, and it resets whenever the
+ * inbox is hidden or remounts.
  */
 export function Inbox() {
   const tickets = useTickets();
@@ -38,7 +38,7 @@ export function Inbox() {
 
   // With Cache Components, Next.js hides this page with <Activity> when the admin navigates
   // away, instead of unmounting it. Reset the view as it is hidden, so it starts fresh on return
-  // (spec 002 FR-017, spec 003 FR-015, research R9). Ticket changes live in the ticket store.
+  // (spec 002 FR-017, spec 003 FR-015, research R9). Ticket changes live in Convex.
   useLayoutEffect(() => () => dispatch({ type: "reset" }), []);
 
   if(tickets === undefined){
