@@ -1,31 +1,16 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { mockPlatforms } from "@/lib/mock-platforms";
-import { getPlatformBySlug } from "@/lib/platforms/lookup";
+import { Suspense } from "react";
+import { PlatformHeading } from "@/components/PlatformHeading/PlatformHeading";
 
-// Placeholder page (spec 002, FR-008). `dynamicParams = false` is unavailable with Cache
-// Components, so unknown platforms are rejected here with notFound() (research R4).
-// The platforms are mock data until Convex.
-
-export function generateStaticParams() {
-  return mockPlatforms.map((platform) => ({ platform: platform.slug }));
-}
-
-export async function generateMetadata({
-  params,
-}: PageProps<"/platforms/[platform]">): Promise<Metadata> {
-  const platform = getPlatformBySlug(mockPlatforms, (await params).platform);
-  return platform ? { title: platform.name } : {};
-}
-
-export default async function PlatformPage({ params }: PageProps<"/platforms/[platform]">) {
-  const platform = getPlatformBySlug(mockPlatforms, (await params).platform);
-  if (!platform) notFound();
-
+// Placeholder page (spec 002, FR-008). The platforms come from Convex, so their slugs are not
+// known at build time: there is no generateStaticParams, the slug is read inside <Suspense> (as
+// Cache Components requires for runtime params), and PlatformHeading looks the platform up on the
+// client, calling notFound() for an unknown one.
+export default function PlatformPage({ params }: PageProps<"/platforms/[platform]">) {
   return (
-    <>
-      <h1 className="text-display">{platform.name}</h1>
-      <p className="text-subtitle">Denne side er tom indtil videre.</p>
-    </>
+    <Suspense fallback={null}>
+      {params.then(({ platform }) => (
+        <PlatformHeading slug={platform} />
+      ))}
+    </Suspense>
   );
 }
