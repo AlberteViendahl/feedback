@@ -114,10 +114,8 @@ flowchart TD
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
-  MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
-  Convex{{"Convex: tickets"}}:::convex
+  Convex{{"Convex: tickets, platforms"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
-  PlatformStore[("usePlatformsStore")]:::store
 
   Root["RootLayout"]:::layout
   Admin["AdminLayout"]:::layout
@@ -127,6 +125,7 @@ flowchart TD
   Home["/"]:::page
   Inbox["Inbox"]:::component
   Platform["/platforms/[platform]"]:::page
+  PlatformHeading["PlatformHeading"]:::component
   Settings["/settings"]:::page
   CategorySettings["CategorySettings"]:::component
 
@@ -142,9 +141,10 @@ flowchart TD
   AppShell -- "children" --> Home
   AppShell -- "children" --> Platform
   AppShell -- "children" --> Settings
-  Platform -. "notFound()" .-> NotFound
+  PlatformHeading -. "notFound()" .-> NotFound
   AppShell -. "children, for notFound() in (admin)" .-> NotFound
   Home --> Inbox
+  Platform --> PlatformHeading
   Settings --> CategorySettings
 
   Convex -- "convex: useTickets" --> SideMenu
@@ -152,10 +152,9 @@ flowchart TD
   MockCategories -- "mock: lib/mock-categories.ts" --> CategoryStore
   CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
   CategoryStore -- "zustand: useCategoriesStore" --> Inbox
-  MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
-  PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
-  PlatformStore -- "zustand: usePlatformsStore" --> Inbox
-  MockPlatforms -- "mock: static params, name" --> Platform
+  Convex -- "convex: usePlatforms" --> SideMenu
+  Convex -- "convex: usePlatforms" --> Inbox
+  Convex -- "convex: usePlatforms" --> PlatformHeading
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -179,7 +178,7 @@ flowchart TD
   NotFound["not-found<br/>app/not-found.tsx<br/>also the not-found boundary inside (admin)"]:::page
 
   Home["/<br/>app/(admin)/page.tsx"]:::page
-  Platform["/platforms/[platform]<br/>app/(admin)/platforms/[platform]/page.tsx<br/>static params: slugs in mockPlatforms"]:::page
+  Platform["/platforms/[platform]<br/>app/(admin)/platforms/[platform]/page.tsx<br/>slug read inside Suspense"]:::page
   Settings["/settings<br/>app/(admin)/settings/page.tsx"]:::page
 
   Root --> Admin
@@ -204,10 +203,10 @@ under `RootLayout` with no menu. There is one not-found page, `app/not-found.tsx
 renders depends on how it is reached. For unmatched URLs (e.g. `/foo`) it renders under
 `RootLayout` only, without the menu. Because `(admin)` is a route group directly under `app/`,
 Next.js also puts it as the not-found boundary inside `AdminLayout`, so `notFound()` from
-`/platforms/[platform]` (which builds only the slugs in `lib/mock-platforms.ts`) renders it inside the
+`/platforms/[platform]` (from `PlatformHeading`, for a slug that is not one of the current admin's platforms) renders it inside the
 admin frame, with the menu. This comes from Next.js, not from our code: the server HTML for
 `/platforms/foo` leaves the menu out, but the page the browser renders has it.
-`/platforms/[platform]` is a placeholder with a heading only (the platform's name, looked up by slug); `/settings` shows the Categories card
+`/platforms/[platform]` is a placeholder with a heading only: the page has no `generateStaticParams`, because the platforms come from Convex and are not known at build time, so it reads the slug inside `<Suspense>` (as Cache Components requires for runtime params) and hands it to the client component `PlatformHeading`, which looks the platform up and shows its name. As that lookup runs in the browser, an unknown platform shows the not-found page but answers with status 200, not 404. `/settings` shows the Categories card
 (spec 006).
 
 </details>
@@ -301,10 +300,8 @@ flowchart TD
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
-  MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
-  Convex{{"Convex: tickets, replies, admin users"}}:::convex
+  Convex{{"Convex: tickets, replies, admin users, platforms"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
-  PlatformStore[("usePlatformsStore")]:::store
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -358,9 +355,8 @@ flowchart TD
   CategoryStore -- "zustand: useCategoriesStore" --> Inbox
   CategorySettings -- "props" --> CategoryRow
   CategorySettings -- "props" --> AddCategoryModal
-  MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
-  PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
-  PlatformStore -- "zustand: usePlatformsStore" --> Inbox
+  Convex -- "convex: usePlatforms" --> SideMenu
+  Convex -- "convex: usePlatforms" --> Inbox
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -461,8 +457,12 @@ flowchart TD
     CategorySettings --> AddCategoryModal
   end
 
-  subgraph Placeholders["Pages with no components of their own"]
-    Platform["/platforms/[platform]"]:::page
+  subgraph PlatformPage["/platforms/[platform]"]
+    Platform["PlatformPage<br/>app/(admin)/platforms/[platform]/page.tsx"]:::page
+    PlatformSuspense["Suspense<br/>(React), reads the slug"]:::component
+    PlatformHeading["PlatformHeading<br/>client component"]:::component
+
+    Platform --> PlatformSuspense --> PlatformHeading
   end
 
   subgraph NoMenu["Outside (admin): RootLayout and ConvexClientProvider only"]
@@ -473,7 +473,7 @@ flowchart TD
 
   AppShell -- "children (main)" --> Home
   AppShell -- "children (main)" --> SettingsPage
-  AppShell -- "children (main)" --> Placeholders
+  AppShell -- "children (main)" --> PlatformPage
   AppShell -. "children (main), for notFound() in (admin)" .-> NotFound
   NoMenu ~~~ NotFound
 
@@ -498,8 +498,10 @@ both `ReplySection` and `ReplyActions` are exported from the same file,
 `components/inbox/ReplySection/ReplySection.tsx`. On `/settings`, `CategorySettings` reads the
 category store and renders one `CategoryRow` per category in a loop; `AddCategoryModal` is
 mounted only while the dialog is open, so each opening starts empty. Both sub-components get
-props only. The platform placeholder page and the not-found page
-render only HTML and `next/link`; the not-found page renders inside `AppShell` for an unknown
+props only. The platform page renders `PlatformHeading` inside `<Suspense>`; it reads the
+platforms with `usePlatforms`, shows nothing while they load, and shows the platform's name as the
+heading and in the tab title (rendering `<title>` itself, as `generateMetadata` runs on the server
+and cannot use the hook). The not-found page renders only HTML and `next/link`; it renders inside `AppShell` for an unknown
 platform and under `RootLayout` alone for any other unknown URL (see section 1, Level 4).
 
 </details>
@@ -514,7 +516,6 @@ flowchart TD
   Frame["Admin frame"]:::layout
   Database{{"Database"}}:::convex
   CategoryMemory[("Shared category memory")]:::store
-  PlatformMemory[("Shared platform memory")]:::store
   Menu["Menu"]:::component
   Inbox["Inbox"]:::component
   KeyNums["Key numbers"]:::component
@@ -522,9 +523,8 @@ flowchart TD
 
   Sample -- "workspace and user" --> Frame
   Sample -- "categories" --> CategoryMemory
-  Sample -- "platforms" --> PlatformMemory
-  PlatformMemory -- "platform names" --> Menu
-  PlatformMemory -- "platform names" --> Inbox
+  Database -- "platform names" --> Menu
+  Database -- "platform names" --> Inbox
   CategoryMemory -- "categories" --> Settings
   CategoryMemory -- "names, icons, colours" --> Inbox
   Settings -. "added, switched on/off" .-> CategoryMemory
@@ -544,9 +544,9 @@ flowchart TD
 
 All feedback lives in the database. The menu and the inbox both watch it, so when the inbox
 changes a feedback, the menu's count of new feedback and the inbox's key numbers update at once.
-Categories and platforms still come from sample data. Categories live in a shared memory: a
-category added in settings shows up in the inbox's category filter straight away. The platforms
-live in a second shared memory, read by the menu and the inbox; nothing changes them yet.
+The platforms come from the database too, read by the menu and the inbox; nothing changes them
+yet. Categories still come from sample data and live in a shared memory: a category added in
+settings shows up in the inbox's category filter straight away.
 
 <details>
 <summary>Level 2</summary>
@@ -555,8 +555,6 @@ live in a second shared memory, read by the menu and the inbox; nothing changes 
 flowchart TD
   MockWorkspace[/"mockWorkspace, mockUser"/]:::mock
   MockCategories[/"mockCategories"/]:::mock
-  MockPlatforms[/"mockPlatforms"/]:::mock
-  PlatformStore[("usePlatformsStore")]:::store
   Convex{{"Convex"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
   CategorySettings["CategorySettings"]:::component
@@ -580,9 +578,6 @@ flowchart TD
   CategoryStore -- "zustand" --> CategorySettings
   CategoryStore -- "zustand" --> Inbox
   CategorySettings -. "zustand" .-> CategoryStore
-  MockPlatforms -- "mock" --> PlatformStore
-  PlatformStore -- "zustand" --> SideMenu
-  PlatformStore -- "zustand" --> Inbox
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -601,10 +596,8 @@ flowchart TD
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
   MockCategories[/"lib/mock-categories.ts"/]:::mock
-  MockPlatforms[/"lib/mock-platforms.ts"/]:::mock
-  Convex{{"Convex<br/>tickets, replies, adminUsers"}}:::convex
+  Convex{{"Convex<br/>tickets, replies, adminUsers, platforms"}}:::convex
   CategoryStore[("useCategoriesStore")]:::store
-  PlatformStore[("usePlatformsStore")]:::store
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -645,9 +638,8 @@ flowchart TD
   CategoryRow -. "props: onToggle" .-> CategorySettings
   AddCategoryModal -. "props: onAdd, onClose" .-> CategorySettings
   CategorySettings -. "zustand: useCategoriesStore" .-> CategoryStore
-  MockPlatforms -- "mock: lib/mock-platforms.ts" --> PlatformStore
-  PlatformStore -- "zustand: usePlatformsStore" --> SideMenu
-  PlatformStore -- "zustand: usePlatformsStore" --> Inbox
+  Convex -- "convex: usePlatforms" --> SideMenu
+  Convex -- "convex: usePlatforms" --> Inbox
   Inbox -- "props: platforms" --> TicketList
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
@@ -666,11 +658,10 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts<br/>mockWorkspace, mockUser"/]:::mock
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll, markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent"}}:::convex
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll, markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll"}}:::convex
   MockCategories[/"lib/mock-categories.ts<br/>mockCategories"/]:::mock
   CategoryStore[("useCategoriesStore<br/>lib/categories/store.ts<br/>{ categories }")]:::store
-  MockPlatforms[/"lib/mock-platforms.ts<br/>mockPlatforms"/]:::mock
-  PlatformStore[("usePlatformsStore<br/>lib/platforms/store.ts<br/>{ platforms }")]:::store
+  PlatformHeading["PlatformHeading<br/>on /platforms/[platform]"]:::component
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
   AddCategoryModal["AddCategoryModal"]:::component
@@ -697,9 +688,9 @@ flowchart TD
   AppShell -- "props: userName" --> TopBar
   AdminLayout -- "props: workspace, user" --> SideMenu
   Convex -- "convex: useTickets → tickets.getAll<br/>tickets (empty while loading) → getNewCounts" --> SideMenu
-  MockPlatforms -- "mock: lib/mock-platforms.ts<br/>initial state" --> PlatformStore
-  PlatformStore -- "zustand: usePlatformsStore<br/>platforms → menu items, counts per platform" --> SideMenu
-  PlatformStore -- "zustand: usePlatformsStore<br/>platforms → names, search" --> Inbox
+  Convex -- "convex: usePlatforms → platforms.getAll<br/>platforms → menu items, counts per platform" --> SideMenu
+  Convex -- "convex: usePlatforms → platforms.getAll<br/>platforms → names, search" --> Inbox
+  Convex -- "convex: usePlatforms → platforms.getAll<br/>platform by slug → heading, tab title" --> PlatformHeading
   SideMenu -- "props: href, label, count, isActive" --> NavItem
   SideMenu -- "props: user, workspaceName" --> UserBlock
 
@@ -734,8 +725,8 @@ flowchart TD
 ```
 
 There are four data sources: `AdminLayout` is the only reader of the workspace and user mock and
-passes them down as props, categories and platforms live in their own Zustand stores, and ticket
-data lives in the Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
+passes them down as props, categories live in their own Zustand store, and tickets and platforms
+live in the Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
 `useQuery(api.tickets.getAll)`, which returns every ticket with its sender, attachments and
 replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived from that query's
 return type. `SideMenu` (unread counts) and `Inbox` both call `useTickets`; the Convex client
@@ -766,23 +757,29 @@ which run the pure `categoriesReducer` (`lib/categories/state.ts`); `validateCat
 refuses blank and duplicate names. The on/off switch only records whether the future AI may use a
 category; the inbox ignores it.
 
-Platforms live in `usePlatformsStore`, seeded from `mockPlatforms`; nothing changes them yet, so
-the store has no actions. A ticket's `platformId` is a platform `_id`. `SideMenu` lists the
-platforms by `sortOrder`, links them by `slug` and counts new tickets per platform `_id`;
-`Inbox` passes the platforms to `TicketList`/`TicketRow` and `TicketDetail`/`ContextTable`
-(the name) and to the search, which matches on the platform name. The `/platforms/[platform]`
-page is a server component, so it reads `mockPlatforms` directly instead of the store. The side
-menu's platform icons are still chosen by slug in `SideMenu.tsx`; a platform without a designed
-icon gets the GEOtracking one.
+Platforms come from Convex through `usePlatforms` (`lib/platforms/use-platforms.ts`), which wraps
+`useQuery(api.platforms.getAll)`; nothing changes them yet, so there are no platform mutations.
+`platforms.getAll` returns only the current admin's workspace's platforms (the `by_workspaceId`
+index), sorted by `sortOrder`. Who the current admin is is decided in one place,
+`getCurrentAdmin` (`convex/lib/currentAdmin.ts`), which `adminUsers.getCurrent` uses too; until
+there is a login it returns the first admin user. A ticket's `platformId` is a platform `_id`.
+`SideMenu` (and `SideMenuAtCurrentUrl`, to find the highlighted item) lists the platforms, links
+them by `slug` and counts new tickets per platform `_id`; `Inbox` passes the platforms to
+`TicketList`/`TicketRow` and `TicketDetail`/`ContextTable` (the name) and to the search, which
+matches on the platform name. Both use an empty list while the platforms load. On
+`/platforms/[platform]`, `PlatformHeading` finds the platform by slug with `getPlatformBySlug`
+(`lib/platforms/lookup.ts`). The side menu's platform icons are still chosen by slug in
+`SideMenu.tsx`; a platform without a designed icon gets the GEOtracking one.
 
 Unclear in the code:
 
-- The tickets come from Convex, but categories and platforms are still mock data with mock ids.
-  A Convex ticket's `categoryId` and `platformId` therefore match no entry in the stores, so the
-  inbox shows no category badges or platform names, and the bug key numbers stay at 0, until
-  categories and platforms also come from Convex.
-- `tickets.getAll` returns every ticket in every workspace and checks no login; scoping to the
-  admin's workspace is not done yet.
+- Categories are still mock data with mock ids. A Convex ticket's `categoryId` therefore matches
+  no entry in the store, so the inbox shows no category badges and the bug key numbers stay at 0,
+  until categories also come from Convex.
+- `tickets.getAll` returns every ticket in every workspace and checks no login, while
+  `platforms.getAll` returns only the current admin's workspace. So the inbox also lists other
+  workspaces' tickets, without a platform name; scoping the tickets to the workspace is not done
+  yet.
 - Nothing resets the category store on log-out any more (`ResetTickets` did this until it was
   removed with the old ticket store). The store has no persistence middleware, so a full page
   reload still brings back the mock categories.
