@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { formatDateTime, getPagePath } from "@/lib/inbox/format";
 import { isSafeHttpUrl } from "@/lib/inbox/safe-url";
-import type { FeedbackContext, Platform, Sender } from "@/lib/types";
+import type { Platform, Sender } from "@/lib/types";
 import { Icon, type IconName } from "@/components/Icons/Icon";
 
 type ContextTableProps = {

@@ -1,6 +1,6 @@
 import { formatDateTime, formatTicketNumber } from "@/lib/inbox/format";
 import type { InboxNotice } from "@/lib/inbox/state";
-import type { Category, ConvexTicket, Platform, Ticket } from "@/lib/types";
+import type { Category, ConvexTicket, Platform } from "@/lib/types";
 import { AttachmentList } from "../AttachmentList/AttachmentList";
 import { ContextTable } from "../ContextTable/ContextTable";
 import { BugIcon } from "@/components/Icons/BugIcon";
@@ -34,10 +34,10 @@ export function TicketDetail({
   const markRead = useMarkRead()
   
   useEffect(() => { // We use useEffect to invoke the function
-    if(ticket){ // Only when ticekt is true / the ticket has loaded
+    if(ticket && !ticket.isRead){ // Only when ticekt is true / the ticket has loaded
       markRead({id: ticket?._id, isRead: true}); // we invoke the function and send in the ticket id as an argument inside of an object, convex mutations deamands an object
     } // We also send 'isRead: true' as the second object parameter
-  }, [ticket?._id])
+  }, [ticket?._id, ticket?.isRead, markRead])
 
   if (!ticket) {
     return <p className="inbox__empty">Vælg en feedback i listen for at se detaljerne.</p>;
