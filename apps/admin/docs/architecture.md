@@ -18,7 +18,7 @@ The same colours are used in every diagram, at every level.
 | Page          | blue              | A `page.tsx` or `not-found.tsx` in `app/`                          |
 | Layout        | purple            | A `layout.tsx` in `app/`                                           |
 | Component     | green             | A React component in `components/` (or `next/react` built-in)      |
-| Zustand store | orange            | A Zustand store in `lib/`                                          |
+| Zustand store | orange            | A Zustand store in `lib/` (none at the moment)                     |
 | Mock data     | grey, dashed edge | A mock-data module in `lib/` that stands in for the Convex backend |
 | Convex        | teal, hexagon     | The Convex backend: queries and mutations in `convex/`             |
 
@@ -113,9 +113,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  MockCategories[/"lib/mock-categories.ts"/]:::mock
-  Convex{{"Convex: tickets, platforms"}}:::convex
-  CategoryStore[("useCategoriesStore")]:::store
+  Convex{{"Convex: tickets, platforms, categories"}}:::convex
 
   Root["RootLayout"]:::layout
   Admin["AdminLayout"]:::layout
@@ -149,9 +147,8 @@ flowchart TD
 
   Convex -- "convex: useTickets" --> SideMenu
   Convex -- "convex: useTickets" --> Inbox
-  MockCategories -- "mock: lib/mock-categories.ts" --> CategoryStore
-  CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
-  CategoryStore -- "zustand: useCategoriesStore" --> Inbox
+  Convex -- "convex: useCategories" --> CategorySettings
+  Convex -- "convex: useCategories" --> Inbox
   Convex -- "convex: usePlatforms" --> SideMenu
   Convex -- "convex: usePlatforms" --> Inbox
   Convex -- "convex: usePlatforms" --> PlatformHeading
@@ -299,9 +296,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  MockCategories[/"lib/mock-categories.ts"/]:::mock
-  Convex{{"Convex: tickets, replies, admin users, platforms"}}:::convex
-  CategoryStore[("useCategoriesStore")]:::store
+  Convex{{"Convex: tickets, replies, admin users, platforms, categories"}}:::convex
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -350,9 +345,9 @@ flowchart TD
   TicketDetail -- "props" --> Sections
   AppShell -- "props: children" --> Settings
   Settings --> CategorySettings
-  MockCategories -- "mock: lib/mock-categories.ts" --> CategoryStore
-  CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
-  CategoryStore -- "zustand: useCategoriesStore" --> Inbox
+  Convex -- "convex: useCategories" --> CategorySettings
+  Convex -- "convex: useCategories" --> Inbox
+  CategorySettings -. "convex: useCreateCategory, useToggleCategory" .-> Convex
   CategorySettings -- "props" --> CategoryRow
   CategorySettings -- "props" --> AddCategoryModal
   Convex -- "convex: usePlatforms" --> SideMenu
@@ -496,7 +491,7 @@ props only, except `TicketDetail`, which marks the open ticket as read itself
 (`KeyNumbers` is a plain list of four cards above the toolbar, with no buttons or links), and
 both `ReplySection` and `ReplyActions` are exported from the same file,
 `components/inbox/ReplySection/ReplySection.tsx`. On `/settings`, `CategorySettings` reads the
-category store and renders one `CategoryRow` per category in a loop; `AddCategoryModal` is
+categories from Convex and renders one `CategoryRow` per category in a loop; `AddCategoryModal` is
 mounted only while the dialog is open, so each opening starts empty. Both sub-components get
 props only. The platform page renders `PlatformHeading` inside `<Suspense>`; it reads the
 platforms with `usePlatforms`, shows nothing while they load, and shows the platform's name as the
@@ -515,19 +510,17 @@ flowchart TD
   Sample[/"Sample data<br/>(stand-in for the database)"/]:::mock
   Frame["Admin frame"]:::layout
   Database{{"Database"}}:::convex
-  CategoryMemory[("Shared category memory")]:::store
   Menu["Menu"]:::component
   Inbox["Inbox"]:::component
   KeyNums["Key numbers"]:::component
   Settings["Settings"]:::component
 
   Sample -- "workspace and user" --> Frame
-  Sample -- "categories" --> CategoryMemory
   Database -- "platform names" --> Menu
   Database -- "platform names" --> Inbox
-  CategoryMemory -- "categories" --> Settings
-  CategoryMemory -- "names, icons, colours" --> Inbox
-  Settings -. "added, switched on/off" .-> CategoryMemory
+  Database -- "categories" --> Settings
+  Database -- "names, icons, colours" --> Inbox
+  Settings -. "added, switched on/off" .-> Database
   Frame -- "workspace and user" --> Menu
   Database -- "number of new feedback" --> Menu
   Database -- "feedback" --> Inbox
@@ -545,8 +538,8 @@ flowchart TD
 All feedback lives in the database. The menu and the inbox both watch it, so when the inbox
 changes a feedback, the menu's count of new feedback and the inbox's key numbers update at once.
 The platforms come from the database too, read by the menu and the inbox; nothing changes them
-yet. Categories still come from sample data and live in a shared memory: a category added in
-settings shows up in the inbox's category filter straight away.
+yet. So do the categories: a category added in settings shows up in the inbox's category filter
+straight away. Only the workspace and user still come from sample data.
 
 <details>
 <summary>Level 2</summary>
@@ -554,9 +547,7 @@ settings shows up in the inbox's category filter straight away.
 ```mermaid
 flowchart TD
   MockWorkspace[/"mockWorkspace, mockUser"/]:::mock
-  MockCategories[/"mockCategories"/]:::mock
   Convex{{"Convex"}}:::convex
-  CategoryStore[("useCategoriesStore")]:::store
   CategorySettings["CategorySettings"]:::component
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -574,10 +565,8 @@ flowchart TD
   Inbox -- "props" --> TicketDetail
   Inbox -. "convex" .-> Convex
   TicketDetail -. "convex" .-> Convex
-  MockCategories -- "mock" --> CategoryStore
-  CategoryStore -- "zustand" --> CategorySettings
-  CategoryStore -- "zustand" --> Inbox
-  CategorySettings -. "zustand" .-> CategoryStore
+  Convex -- "convex" --> CategorySettings
+  CategorySettings -. "convex" .-> Convex
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -595,9 +584,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts"/]:::mock
-  MockCategories[/"lib/mock-categories.ts"/]:::mock
-  Convex{{"Convex<br/>tickets, replies, adminUsers, platforms"}}:::convex
-  CategoryStore[("useCategoriesStore")]:::store
+  Convex{{"Convex<br/>tickets, replies, adminUsers, platforms, categories"}}:::convex
 
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
@@ -628,16 +615,15 @@ flowchart TD
   Inbox -- "props: selected ticket" --> TicketDetail
   Inbox -. "convex: useCreateReply, useCreateIssue" .-> Convex
   TicketDetail -. "convex: useMarkRead" .-> Convex
-  MockCategories -- "mock: lib/mock-categories.ts" --> CategoryStore
-  CategoryStore -- "zustand: useCategoriesStore" --> CategorySettings
-  CategoryStore -- "zustand: useCategoriesStore" --> Inbox
+  Convex -- "convex: useCategories" --> CategorySettings
+  Convex -- "convex: useCategories" --> Inbox
   Inbox -- "props: categories" --> Toolbar
   Inbox -- "props: categories" --> TicketList
   CategorySettings -- "props: category" --> CategoryRow
   CategorySettings -- "props: categories" --> AddCategoryModal
   CategoryRow -. "props: onToggle" .-> CategorySettings
   AddCategoryModal -. "props: onAdd, onClose" .-> CategorySettings
-  CategorySettings -. "zustand: useCategoriesStore" .-> CategoryStore
+  CategorySettings -. "convex: useCreateCategory, useToggleCategory" .-> Convex
   Convex -- "convex: usePlatforms" --> SideMenu
   Convex -- "convex: usePlatforms" --> Inbox
   Inbox -- "props: platforms" --> TicketList
@@ -658,9 +644,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts<br/>mockWorkspace, mockUser"/]:::mock
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll"}}:::convex
-  MockCategories[/"lib/mock-categories.ts<br/>mockCategories"/]:::mock
-  CategoryStore[("useCategoriesStore<br/>lib/categories/store.ts<br/>{ categories }")]:::store
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle"}}:::convex
   PlatformHeading["PlatformHeading<br/>on /platforms/[platform]"]:::component
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
@@ -707,14 +691,13 @@ flowchart TD
   Inbox -. "convex: useCreateReply → replies.create (sets status done, completedAt)<br/>useCreateIssue → tickets.createIssue" .-> Convex
   TicketDetail -. "convex: useMarkRead → tickets.markRead" .-> Convex
 
-  MockCategories -- "mock: lib/mock-categories.ts<br/>initial state" --> CategoryStore
-  CategoryStore -- "zustand: useCategoriesStore<br/>categories" --> CategorySettings
-  CategoryStore -- "zustand: useCategoriesStore<br/>categories → filter options, badges" --> Inbox
+  Convex -- "convex: useCategories → categories.getAll<br/>categories" --> CategorySettings
+  Convex -- "convex: useCategories → categories.getAll<br/>categories → filter options, badges, bug count" --> Inbox
   Inbox -- "props: categories" --> Toolbar
   Inbox -- "props: categories" --> TicketList
   CategorySettings -- "props: category, onToggle" --> CategoryRow
   CategorySettings -- "props: categories, onAdd, onClose" --> AddCategoryModal
-  CategorySettings -. "zustand: useCategoriesStore<br/>addCategory, toggleCategory" .-> CategoryStore
+  CategorySettings -. "convex: useCreateCategory → categories.create<br/>useToggleCategory → categories.toggle" .-> Convex
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -724,9 +707,9 @@ flowchart TD
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
-There are four data sources: `AdminLayout` is the only reader of the workspace and user mock and
-passes them down as props, categories live in their own Zustand store, and tickets and platforms
-live in the Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
+There are two data sources: `AdminLayout` is the only reader of the workspace and user mock and
+passes them down as props, and everything else (tickets, platforms and categories) lives in the
+Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
 `useQuery(api.tickets.getAll)`, which returns the current admin's workspace's tickets (through the
 workspace's platforms, as a ticket has no `workspaceId` of its own) with their sender, attachments
 and replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived from that query's
@@ -749,14 +732,21 @@ Search, filters, sort order, the open ticket, the reply draft and the notice are
 `useReducer` state in `Inbox` (`lib/inbox/state.ts`), flow down as props, and reset when the page
 is hidden; the highlighted menu item comes from the URL (`usePathname`), not from any store.
 
-Categories (spec 006) live in `useCategoriesStore`, seeded from `mockCategories`. A ticket's
-`categoryId` is a category `_id`; `Inbox` reads the store and passes the categories to `Toolbar`
-(filter options, every category, on or off) and to `TicketList`/`TicketRow` and `TicketDetail`
-(name, icon, colour). A ticket counts as a bug when its category's icon is `bug`.
-`CategorySettings` changes the categories through `addCategory` and `toggleCategory`,
-which run the pure `categoriesReducer` (`lib/categories/state.ts`); `validateCategoryName` there
-refuses blank and duplicate names. The on/off switch only records whether the future AI may use a
-category; the inbox ignores it.
+Categories (spec 006) come from Convex through `useCategories`
+(`lib/categories/use-categories.ts`), which wraps `useQuery(api.categories.getAll)`: the current
+admin's workspace's categories (the `by_workspaceId` index). A ticket's `categoryId` is a category
+`_id`; `Inbox` passes the categories to `Toolbar` (filter options, every category, on or off) and
+to `TicketList`/`TicketRow` and `TicketDetail` (name, icon, colour). A ticket counts as a bug when
+its category's icon is `bug`. `CategorySettings` changes the categories through two mutations:
+`categories.create` (`useCreateCategory`), which adds a category switched on, and
+`categories.toggle` (`useToggleCategory`), which flips `isEnabled` for one of the admin's own
+categories. The dialog closes only once `create` has succeeded; a failed add or switch shows no
+message. Blank and duplicate names (spaces and case ignored) are refused twice: by
+`validateCategoryName` (`lib/categories/state.ts`) in `AddCategoryModal`, so the admin sees it at
+once, and by `categories.create` on the server, which cannot be bypassed. The allowed icons and
+colours are named validators, `categoryIcon` and `categoryColor`, exported from
+`convex/schema.ts` and used by both the table and `create`. The on/off switch only records whether
+the future AI may use a category; the inbox ignores it.
 
 Platforms come from Convex through `usePlatforms` (`lib/platforms/use-platforms.ts`), which wraps
 `useQuery(api.platforms.getAll)`; nothing changes them yet, so there are no platform mutations.
@@ -774,16 +764,11 @@ matches on the platform name. Both use an empty list while the platforms load. O
 
 Unclear in the code:
 
-- Categories are still mock data with mock ids. A Convex ticket's `categoryId` therefore matches
-  no entry in the store, so the inbox shows no category badges and the bug key numbers stay at 0,
-  until categories also come from Convex.
 - There is no login yet: "the current admin" is simply the first admin user, so every visitor
   sees that admin's workspace.
-- Nothing resets the category store on log-out any more (`ResetTickets` did this until it was
-  removed with the old ticket store). The store has no persistence middleware, so a full page
-  reload still brings back the mock categories.
-- `lib/tickets/state.ts` (the old `ticketsReducer`), `lib/mock-feedback.ts` and the old `Ticket`
-  type in `lib/types.ts` are no longer used by the app, only by tests.
+- `lib/tickets/state.ts` (the old `ticketsReducer`), `categoriesReducer` in
+  `lib/categories/state.ts`, `lib/mock-feedback.ts` and the old `Ticket` type in `lib/types.ts`
+  are no longer used by the app, only by tests.
 - The side menu shows unread counts per platform, but `/platforms/[platform]` does not read the
   tickets or filter them yet; it is a placeholder.
 
