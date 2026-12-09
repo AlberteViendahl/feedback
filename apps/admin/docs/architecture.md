@@ -52,7 +52,7 @@ flowchart TD
   Admin["Admin area with menu"]:::layout
   Inbox["Feedback inbox"]:::page
   Settings["Settings: categories"]:::page
-  Empty["Empty platform pages for later"]:::page
+  PlatformPages["One inbox per platform"]:::page
   Out["Logged-out page"]:::page
   Missing["Page not found"]:::page
 
@@ -61,7 +61,7 @@ flowchart TD
   Base --> Missing
   Admin --> Inbox
   Admin --> Settings
-  Admin --> Empty
+  Admin --> PlatformPages
   Admin -. "unknown platform" .-> Missing
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
@@ -72,8 +72,8 @@ flowchart TD
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
 ```
 
-Every page sits in one base frame; the inbox, the settings page and the empty platform pages also
-get the admin menu, while the logged-out page does not. There is one page-not-found page: it shows the menu for an unknown
+Every page sits in one base frame; the inbox, the settings page and the platform pages (each an
+inbox with only that platform's feedback) also get the admin menu, while the logged-out page does not. There is one page-not-found page: it shows the menu for an unknown
 platform, and no menu for any other unknown address.
 
 <details>
@@ -84,7 +84,7 @@ flowchart TD
   Root["RootLayout"]:::layout
   Admin["AdminLayout<br/>(admin) group"]:::layout
   Home["Inbox<br/>/"]:::page
-  Platform["Platform page<br/>/platforms/[platform]"]:::page
+  Platform["Platform page<br/>/platforms/[platform]<br/>that platform's inbox"]:::page
   Settings["Settings<br/>/settings<br/>categories"]:::page
   LoggedOut["Logged out<br/>/logged-out"]:::page
   NotFound["Not found<br/>menu only for an unknown platform"]:::page
@@ -122,7 +122,7 @@ flowchart TD
   Home["/"]:::page
   Inbox["Inbox"]:::component
   Platform["/platforms/[platform]"]:::page
-  PlatformHeading["PlatformHeading"]:::component
+  PlatformInbox["PlatformInbox"]:::component
   Settings["/settings"]:::page
   CategorySettings["CategorySettings"]:::component
 
@@ -139,10 +139,11 @@ flowchart TD
   AppShell -- "children" --> Home
   AppShell -- "children" --> Platform
   AppShell -- "children" --> Settings
-  PlatformHeading -. "notFound()" .-> NotFound
+  PlatformInbox -. "notFound()" .-> NotFound
   AppShell -. "children, for notFound() in (admin)" .-> NotFound
   Home --> Inbox
-  Platform --> PlatformHeading
+  Platform --> PlatformInbox
+  PlatformInbox -- "props: platformId" --> Inbox
   Settings --> CategorySettings
 
   Convex -- "convex: useTickets" --> SideMenu
@@ -151,7 +152,7 @@ flowchart TD
   Convex -- "convex: useCategories" --> Inbox
   Convex -- "convex: usePlatforms" --> SideMenu
   Convex -- "convex: usePlatforms" --> Inbox
-  Convex -- "convex: usePlatforms" --> PlatformHeading
+  Convex -- "convex: usePlatforms" --> PlatformInbox
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -200,10 +201,10 @@ under `RootLayout` with no menu. There is one not-found page, `app/not-found.tsx
 renders depends on how it is reached. For unmatched URLs (e.g. `/foo`) it renders under
 `RootLayout` only, without the menu. Because `(admin)` is a route group directly under `app/`,
 Next.js also puts it as the not-found boundary inside `AdminLayout`, so `notFound()` from
-`/platforms/[platform]` (from `PlatformHeading`, for a slug that is not one of the current admin's platforms) renders it inside the
+`/platforms/[platform]` (from `PlatformInbox`, for a slug that is not one of the current admin's platforms) renders it inside the
 admin frame, with the menu. This comes from Next.js, not from our code: the server HTML for
 `/platforms/foo` leaves the menu out, but the page the browser renders has it.
-`/platforms/[platform]` is a placeholder with a heading only: the page has no `generateStaticParams`, because the platforms come from Convex and are not known at build time, so it reads the slug inside `<Suspense>` (as Cache Components requires for runtime params) and hands it to the client component `PlatformHeading`, which looks the platform up and shows its name. As that lookup runs in the browser, an unknown platform shows the not-found page but answers with status 200, not 404. `/settings` shows the Categories card
+`/platforms/[platform]` shows the inbox with only that platform's feedback: the page has no `generateStaticParams`, because the platforms come from Convex and are not known at build time, so it reads the slug inside `<Suspense>` (as Cache Components requires for runtime params) and hands it to the client component `PlatformInbox`, which looks the platform up and renders `Inbox` with its `platformId`. As that lookup runs in the browser, an unknown platform shows the not-found page but answers with status 200, not 404. `/settings` shows the Categories card
 (spec 006).
 
 </details>
@@ -455,9 +456,10 @@ flowchart TD
   subgraph PlatformPage["/platforms/[platform]"]
     Platform["PlatformPage<br/>app/(admin)/platforms/[platform]/page.tsx"]:::page
     PlatformSuspense["Suspense<br/>(React), reads the slug"]:::component
-    PlatformHeading["PlatformHeading<br/>client component"]:::component
+    PlatformInbox["PlatformInbox<br/>client component,<br/>heading for screen readers only"]:::component
+    PlatformPageInbox["Inbox<br/>platformId set: only this platform's tickets,<br/>same children as on /"]:::component
 
-    Platform --> PlatformSuspense --> PlatformHeading
+    Platform --> PlatformSuspense --> PlatformInbox --> PlatformPageInbox
   end
 
   subgraph NoMenu["Outside (admin): RootLayout and ConvexClientProvider only"]
@@ -493,10 +495,12 @@ both `ReplySection` and `ReplyActions` are exported from the same file,
 `components/inbox/ReplySection/ReplySection.tsx`. On `/settings`, `CategorySettings` reads the
 categories from Convex and renders one `CategoryRow` per category in a loop; `AddCategoryModal` is
 mounted only while the dialog is open, so each opening starts empty. Both sub-components get
-props only. The platform page renders `PlatformHeading` inside `<Suspense>`; it reads the
-platforms with `usePlatforms`, shows nothing while they load, and shows the platform's name as the
-heading and in the tab title (rendering `<title>` itself, as `generateMetadata` runs on the server
-and cannot use the hook). The not-found page renders only HTML and `next/link`; it renders inside `AppShell` for an unknown
+props only. The platform page renders `PlatformInbox` inside `<Suspense>`; it reads the
+platforms with `usePlatforms`, shows nothing while they load, and then renders the same `Inbox` as
+`/` with `platformId` set, keyed by the platform so that each platform starts with a fresh view.
+The platform's name is an `sr-only` heading (the highlighted menu item and the tab title already
+show it, and the search bar stays at the top) and the tab title (rendering `<title>` itself, as
+`generateMetadata` runs on the server and cannot use the hook). The not-found page renders only HTML and `next/link`; it renders inside `AppShell` for an unknown
 platform and under `RootLayout` alone for any other unknown URL (see section 1, Level 4).
 
 </details>
@@ -640,7 +644,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent"}}:::convex
-  PlatformHeading["PlatformHeading<br/>on /platforms/[platform]"]:::component
+  PlatformInbox["PlatformInbox<br/>on /platforms/[platform]"]:::component
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
   AddCategoryModal["AddCategoryModal"]:::component
@@ -669,7 +673,8 @@ flowchart TD
   Convex -- "convex: useTickets → tickets.getAll<br/>tickets (empty while loading) → getNewCounts" --> SideMenu
   Convex -- "convex: usePlatforms → platforms.getAll<br/>platforms → menu items, counts per platform" --> SideMenu
   Convex -- "convex: usePlatforms → platforms.getAll<br/>platforms → names, search" --> Inbox
-  Convex -- "convex: usePlatforms → platforms.getAll<br/>platform by slug → heading, tab title" --> PlatformHeading
+  Convex -- "convex: usePlatforms → platforms.getAll<br/>platform by slug → screen-reader heading, tab title" --> PlatformInbox
+  PlatformInbox -- "props: platformId<br/>Inbox keeps only that platform's tickets" --> Inbox
   SideMenu -- "props: href, label, count, isActive" --> NavItem
   SideMenu -- "props: user, workspaceName" --> UserBlock
 
@@ -756,8 +761,10 @@ there is a login it returns the first admin user. A ticket's `platformId` is a p
 them by `slug` and counts new tickets per platform `_id`; `Inbox` passes the platforms to
 `TicketList`/`TicketRow` and `TicketDetail`/`ContextTable` (the name) and to the search, which
 matches on the platform name. Both use an empty list while the platforms load. On
-`/platforms/[platform]`, `PlatformHeading` finds the platform by slug with `getPlatformBySlug`
-(`lib/platforms/lookup.ts`). The side menu's platform icons are still chosen by slug in
+`/platforms/[platform]`, `PlatformInbox` finds the platform by slug with `getPlatformBySlug`
+(`lib/platforms/lookup.ts`) and passes its `_id` to `Inbox`, which filters the tickets right after
+`useTickets` (no separate query: the side menu reads the same tickets anyway), so the list, the
+filter counts, the key numbers, search and the open ticket all cover that platform only. The side menu's platform icons are still chosen by slug in
 `SideMenu.tsx`; a platform without a designed icon gets the GEOtracking one.
 
 Unclear in the code:
@@ -767,7 +774,7 @@ Unclear in the code:
 - `categoriesReducer` in `lib/categories/state.ts` is no longer used by the app, only by its
   tests. The old hand-written `Ticket` type in `lib/types.ts` is only used by `StatusBadge`, for
   the type of a status.
-- The side menu shows unread counts per platform, but `/platforms/[platform]` does not read the
-  tickets or filter them yet; it is a placeholder.
+- The platform pages still show the key numbers, for that platform's tickets; the design replaces
+  them with priority cards there, which are not built yet.
 
 </details>
