@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { mockCategories } from "@/lib/mock-categories";
+import { fixtureCategories } from "@/lib/inbox/test-fixtures";
 import { AddCategoryModal } from "./AddCategoryModal";
 
 function renderModal() {
   const onAdd = vi.fn();
   const onClose = vi.fn();
-  render(<AddCategoryModal categories={mockCategories} onAdd={onAdd} onClose={onClose} />);
+  render(<AddCategoryModal categories={fixtureCategories} onAdd={onAdd} onClose={onClose} />);
   return { onAdd, onClose, dialog: screen.getByRole("dialog", { name: "Tilføj ny kategori" }) };
 }
 

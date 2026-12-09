@@ -1,7 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { at, makeTicket } from "@/lib/inbox/test-fixtures";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { at, makeTicket, fixturePlatforms } from "@/lib/inbox/test-fixtures";
 import { getPlatform } from "@/lib/platforms/lookup";
 import { ContextTable } from "./ContextTable";
 
@@ -11,7 +10,7 @@ function renderTable(pageUrl = ticket.context.pageUrl) {
   render(
     <ContextTable
       context={{ ...ticket.context, pageUrl }}
-      platform={getPlatform(mockPlatforms, ticket.platformId)}
+      platform={getPlatform(fixturePlatforms, ticket.platformId)}
       sender={ticket.sender}
       sentAt={ticket._creationTime}
     />,

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeTicket } from "@/lib/inbox/test-fixtures";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { makeTicket, fixturePlatforms } from "@/lib/inbox/test-fixtures";
 import type { Platform, Ticket } from "@/lib/types";
 import { formatNewCount, getNewCounts } from "./counts";
 
@@ -16,21 +15,21 @@ describe("getNewCounts", () => {
       ticket("c", "pl_geotracking", true),
       ticket("d", "pl_simpleserp", false),
     ];
-    expect(getNewCounts(tickets, mockPlatforms)).toEqual({
+    expect(getNewCounts(tickets, fixturePlatforms)).toEqual({
       total: 3,
       byPlatform: { pl_geotracking: 2, pl_simpleserp: 1 },
     });
   });
 
   it("includes every platform, with 0 when it has no new tickets", () => {
-    expect(getNewCounts([ticket("a", "pl_simpleserp", false)], mockPlatforms).byPlatform).toEqual({
+    expect(getNewCounts([ticket("a", "pl_simpleserp", false)], fixturePlatforms).byPlatform).toEqual({
       pl_geotracking: 0,
       pl_simpleserp: 1,
     });
   });
 
   it("is all zero when everything has been opened", () => {
-    expect(getNewCounts([ticket("a", "pl_geotracking", true)], mockPlatforms)).toEqual({
+    expect(getNewCounts([ticket("a", "pl_geotracking", true)], fixturePlatforms)).toEqual({
       total: 0,
       byPlatform: { pl_geotracking: 0, pl_simpleserp: 0 },
     });
