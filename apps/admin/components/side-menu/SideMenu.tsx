@@ -7,10 +7,10 @@ import { sortPlatforms } from "@/lib/platforms/lookup";
 import { usePlatformsStore } from "@/lib/platforms/store";
 import { SETTINGS_HREF, getActiveHref, getMenuHrefs, platformHref } from "@/lib/side-menu/active-href";
 import { getNewCounts } from "@/lib/tickets/counts";
-import { useTicketsStore } from "@/lib/tickets/store";
 import type { AdminUser, Platform, Workspace } from "@/lib/types";
 import { NavItem } from "./NavItem/NavItem";
 import { UserBlock } from "./UserBlock/UserBlock";
+import { useTickets } from "@/lib/tickets/use-tickets";
 
 type SideMenuProps = {
   workspace: Workspace;
@@ -42,9 +42,14 @@ function PlatformIcon({ platform }: { platform: Platform }) {
 /** The main menu, with live counts from the ticket store and the current page highlighted. */
 export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
   // Hooks must run before the early return below (React's rules of hooks).
-  const tickets = useTicketsStore((state) => state.tickets);
+  const tickets = useTickets() ?? [];
   const platforms = usePlatformsStore((state) => state.platforms);
-  if (activeHref === undefined) return <SideMenuAtCurrentUrl workspace={workspace} user={user} />;
+
+  if (activeHref === undefined) {
+    return (
+      <SideMenuAtCurrentUrl workspace={workspace} user={user} />
+    )
+  }
   const counts = getNewCounts(tickets, platforms);
 
   return (
