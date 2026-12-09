@@ -21,6 +21,21 @@ export const seedDatabase = internalMutation({
             workspaceIds.push(workspaceId);
         }
 
+        // ---------------- admin user data ------------------------
+        const adminUsersExists = await ctx.db.query("adminUsers").first();
+        if (adminUsersExists){
+            return { seeded: false, reason: "Admin users already exist" }
+        }
+        const sampleAdminUsers = [
+            { workspaceId: workspaceIds[0], name: "Oskar", role: "admin" },
+        ];
+
+        const adminUserIds = [];
+        for (const adminUser of sampleAdminUsers){
+            const adminUserId = await ctx.db.insert("adminUsers", adminUser);
+            adminUserIds.push(adminUserId);
+        }
+
         // ---------------- categories data ------------------------
         const categoriesExists = await ctx.db.query("categories").first();
         if (categoriesExists){
@@ -125,7 +140,8 @@ export const seedDatabase = internalMutation({
 
         return { 
             seeded: true, 
-            workspaces: workspaceIds.length, 
+            workspaces: workspaceIds.length,
+            adminUsers: adminUserIds.length, 
             categories: categoryIds.length, 
             senders: senderIds.length, 
             platforms: platformIds.length, 
@@ -133,3 +149,59 @@ export const seedDatabase = internalMutation({
         }
     },
 })
+
+export const seedAttachments = internalMutation({
+    args: {},
+    handler: async (ctx) => {
+        if (await ctx.db.query("attachments").first()) {
+            return { seeded: false, reason: "Attachments already exist" };
+        }
+        const ticket = await ctx.db.query("tickets").first();
+        if (!ticket) throw new Error("Run seed:seedDatabase first");
+
+        // A tiny real image file, written as text: an SVG is just XML.
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#DBEAFE"/><text x="200" y="150" text-anchor="middle" font-size="24">Skærmbillede</text></svg>`;
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const storageId = await ctx.storage.store(blob);
+
+        await ctx.db.insert("attachments", {
+            ticketId: ticket._id,
+            storageId,
+            kind: "image",
+            fileName: "skaermbillede.svg",
+            sizeBytes: blob.size,
+        });
+        return { seeded: true };
+    },
+});
+// Deletes every row in every table, so seedDatabase can run fresh. Development data only.
+export const clearDatabase = internalMutation({
+    args: {},
+    handler: async (ctx) => {
+        // Attachments point to files in storage, so the files are deleted too.
+        for (const attachment of await ctx.db.query("attachments").collect()) {
+            await ctx.storage.delete(attachment.storageId);
+        }
+
+        const tables = [
+            "replies",
+            "attachments",
+            "tickets",
+            "senders",
+            "categories",
+            "platforms",
+            "adminUsers",
+            "workspaces",
+        ] as const;
+
+        const deleted: Record<string, number> = {};
+        for (const table of tables) {
+            const rows = await ctx.db.query(table).collect();
+            for (const row of rows) {
+                await ctx.db.delete(table, row._id);
+            }
+            deleted[table] = rows.length;
+        }
+        return { cleared: true, deleted };
+    },
+});

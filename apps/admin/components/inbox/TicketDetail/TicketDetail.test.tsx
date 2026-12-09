@@ -2,11 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { getCategory } from "@/lib/categories/state";
 import { STANDARD_REPLY } from "@/lib/inbox/state";
-import { mockCategories } from "@/lib/mock-categories";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { fixtureCategories, fixturePlatforms, at, makeReply, makeTicket } from "@/lib/inbox/test-fixtures";
 import { getPlatform } from "@/lib/platforms/lookup";
-import { at, makeTicket } from "@/lib/inbox/test-fixtures";
-import type { Ticket } from "@/lib/types";
+import { getMutation } from "@/lib/test-convex";
+import type { ConvexTicket } from "@/lib/types";
 import { TicketDetail } from "./TicketDetail";
 
 const ticket = makeTicket({
@@ -17,12 +16,12 @@ const ticket = makeTicket({
   attachments: [{ kind: "image", fileName: "screenshot-overview.png", sizeBytes: 1_258_291 }],
 });
 
-function renderDetail(shown: Ticket | null) {
+function renderDetail(shown: ConvexTicket | null) {
   return render(
     <TicketDetail
       ticket={shown}
-      category={shown ? getCategory(mockCategories, shown.category) : undefined}
-      platform={shown ? getPlatform(mockPlatforms, shown.platformId) : undefined}
+      category={shown ? getCategory(fixtureCategories, shown.categoryId) : undefined}
+      platform={shown ? getPlatform(fixturePlatforms, shown.platformId) : undefined}
       replyDraft={STANDARD_REPLY}
       notice={null}
       onReplyDraftChange={vi.fn()}
@@ -68,7 +67,7 @@ describe("TicketDetail", () => {
     const { unmount } = renderDetail(ticket);
     expect(document.querySelector(".chip svg")).not.toBeNull();
     unmount();
-    renderDetail({ ...ticket, category: "idea" });
+    renderDetail({ ...ticket, categoryId: "idea" as ConvexTicket["categoryId"] });
     expect(screen.getByText("Forslag")).toBeTruthy();
     expect(document.querySelector(".chip svg")).toBeNull();
   });
@@ -88,9 +87,19 @@ describe("TicketDetail", () => {
   });
 
   it("shows a sent reply read-only without the send action", () => {
-    renderDetail({ ...ticket, reply: { text: "Tak!", sentAt: ticket._creationTime } });
+    renderDetail({ ...ticket, replies: [makeReply("Tak!", ticket._creationTime, ticket._id)] });
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.getByText("Tak!")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Færdig/send" })).toBeNull();
+  });
+
+  it("marks an unread ticket as read when it is opened", () => {
+    renderDetail(ticket);
+    expect(getMutation("tickets:markRead")).toHaveBeenCalledWith({ id: "fb_1042", isRead: true });
+  });
+
+  it("does not mark a ticket that is already read", () => {
+    renderDetail({ ...ticket, isRead: true });
+    expect(getMutation("tickets:markRead")).not.toHaveBeenCalled();
   });
 });

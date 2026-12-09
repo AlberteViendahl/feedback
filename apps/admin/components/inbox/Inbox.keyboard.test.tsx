@@ -1,8 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { at, fixtureTickets } from "@/lib/inbox/test-fixtures";
-import { useTicketsStore } from "@/lib/tickets/store";
+import { at } from "@/lib/inbox/test-fixtures";
 import { Inbox } from "./Inbox";
 
 // FR-024 / SC-008: everything is reachable with Tab and works with Enter or Space.
@@ -29,7 +28,6 @@ async function tabTo(target: HTMLElement, maxSteps = 30) {
 
 describe("Inbox – keyboard only", () => {
   it("reaches the controls in visual order and operates them", async () => {
-    useTicketsStore.setState({ tickets: fixtureTickets });
     render(<Inbox />);
 
     const search = screen.getByRole("searchbox", { name: "Søg i feedback" });
@@ -69,7 +67,6 @@ describe("Inbox – keyboard only", () => {
   });
 
   it("skips the key numbers when tabbing from search to the filters (spec 005 FR-009)", async () => {
-    useTicketsStore.setState({ tickets: fixtureTickets });
     render(<Inbox />);
     await tabTo(screen.getByRole("searchbox", { name: "Søg i feedback" }));
     await userEvent.tab();
@@ -79,7 +76,6 @@ describe("Inbox – keyboard only", () => {
   });
 
   it("switches the status filter with Enter", async () => {
-    useTicketsStore.setState({ tickets: fixtureTickets });
     render(<Inbox />);
     const done = screen.getByRole("button", { name: "Færdig 2" });
     await tabTo(done);

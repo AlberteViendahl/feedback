@@ -1,26 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import type { AdminUser, Workspace } from "@/lib/types";
 import { SideMenu } from "./SideMenu";
 
 // FR-014 / SC-006: every menu item and the log-out link is reachable with Tab, in visual order.
 // Native links handle Enter themselves.
 
-const workspace: Workspace = {
-  _id: "ws",
-  name: "Organic Growth",
-};
-const user: AdminUser = { _id: "u", name: "Hussein", role: "Admin", workspaceId: "ws" };
+// The workspace (Organic Growth) and admin (Hussein) come from the test fixtures.
 
 describe("SideMenu – keyboard only", () => {
   it("reaches every item and the log-out link with Tab, in order", async () => {
     render(
-      <SideMenu
-        workspace={workspace}
-        user={user}
-        activeHref="/"
-      />,
+      <SideMenu activeHref="/" />,
     );
 
     const expected: [string | RegExp, string][] = [

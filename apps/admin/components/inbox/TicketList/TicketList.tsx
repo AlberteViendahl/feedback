@@ -1,10 +1,10 @@
 import { getCategory } from "@/lib/categories/state";
 import { getPlatform } from "@/lib/platforms/lookup";
-import type { Category, Platform, Ticket } from "@/lib/types";
+import type { Category, Platform, ConvexTicket } from "@/lib/types";
 import { TicketRow } from "../TicketRow/TicketRow";
 
 type TicketListProps = {
-  tickets: Ticket[];
+  tickets: ConvexTicket[];
   categories: Category[];
   platforms: Platform[];
   selectedId: string | null;
@@ -27,7 +27,7 @@ export function TicketList({ tickets, categories, platforms, selectedId, now, is
             <li key={ticket._id}>
               <TicketRow
                 ticket={ticket}
-                category={getCategory(categories, ticket.category)}
+                category={getCategory(categories, ticket.categoryId)}
                 platform={getPlatform(platforms, ticket.platformId)}
                 isSelected={ticket._id === selectedId}
                 now={now}

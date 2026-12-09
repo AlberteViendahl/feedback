@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mockPlatforms } from "@/lib/mock-platforms";
-import { makeTicket } from "./test-fixtures";
+import { fixturePlatforms, makeTicket } from "./test-fixtures";
 import { getSearchWords, matchesSearch } from "./search";
 
 // makeTicket defaults: #FB-1000 from Anna Holm (anna@company.dk, Company ApS, user 4821) on
@@ -9,11 +8,11 @@ const ticket = makeTicket({
   _id: "t1",
   description: "Knappen virker ikke\nDet skete i går på siden med rapporter",
   attachments: [{ kind: "image", fileName: "skaermbillede.png", sizeBytes: 1000 }],
-  reply: { text: "Tak for beskeden", sentAt: 0 },
+  replies: [{ text: "Tak for beskeden" }],
 });
 
 function matches(search: string, target = ticket) {
-  return matchesSearch(target, getSearchWords(search), mockPlatforms);
+  return matchesSearch(target, getSearchWords(search), fixturePlatforms);
 }
 
 describe("getSearchWords", () => {
@@ -30,7 +29,7 @@ describe("getSearchWords", () => {
 
 describe("matchesSearch", () => {
   it("matches every ticket when there are no words", () => {
-    expect(matchesSearch(ticket, [], mockPlatforms)).toBe(true);
+    expect(matchesSearch(ticket, [], fixturePlatforms)).toBe(true);
   });
 
   it.each([
@@ -85,7 +84,7 @@ describe("matchesSearch", () => {
   it("matches Danish letters regardless of case, without folding them", () => {
     const danish = makeTicket({
       _id: "t2",
-      sender: { workspaceId: "ws_organic_growth", name: "Freja Mølgaard", email: "freja@moelgaard.dk", userId: "1", company: "Mølgaard Tekst", plan: "Pro" },
+      sender: { name: "Freja Mølgaard", email: "freja@moelgaard.dk", userId: "1", company: "Mølgaard Tekst", plan: "Pro" },
     });
     expect(matches("MØLGAARD", danish)).toBe(true);
     expect(matches("ø", makeTicket({ _id: "t3", description: "ØRESUND" }))).toBe(true);
@@ -95,7 +94,7 @@ describe("matchesSearch", () => {
   it("finds a sender without a name by email and company", () => {
     const anonymous = makeTicket({
       _id: "t2",
-      sender: { workspaceId: "ws_organic_growth", email: "kontakt@cafe-norrebro.dk", userId: "2", company: "Café Nørrebro", plan: "Basic" },
+      sender: { email: "kontakt@cafe-norrebro.dk", userId: "2", company: "Café Nørrebro", plan: "Basic" },
     });
     expect(matches("kontakt@cafe", anonymous)).toBe(true);
     expect(matches("nørrebro", anonymous)).toBe(true);
@@ -104,7 +103,7 @@ describe("matchesSearch", () => {
   it("searches an unsafe page address as the text the list shows", () => {
     const unsafe = makeTicket({
       _id: "t2",
-      context: { ...ticket.context, pageUrl: "javascript:alert(1)" },
+      pageUrl: "javascript:alert(1)",
     });
     expect(matches("javascript", unsafe)).toBe(true);
   });
@@ -115,7 +114,7 @@ describe("matchesSearch", () => {
     );
     const words = getSearchWords("anna overview");
     const start = performance.now();
-    const found = many.filter((item) => matchesSearch(item, words, mockPlatforms));
+    const found = many.filter((item) => matchesSearch(item, words, fixturePlatforms));
     expect(performance.now() - start).toBeLessThan(200);
     expect(found).toHaveLength(1000);
   });

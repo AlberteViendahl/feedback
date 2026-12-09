@@ -8,8 +8,14 @@
  * @module
  */
 
+import type * as adminUsers from "../adminUsers.js";
+import type * as categories from "../categories.js";
+import type * as lib_currentAdmin from "../lib/currentAdmin.js";
+import type * as platforms from "../platforms.js";
+import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as tickets from "../tickets.js";
+import type * as workspaces from "../workspaces.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +24,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  adminUsers: typeof adminUsers;
+  categories: typeof categories;
+  "lib/currentAdmin": typeof lib_currentAdmin;
+  platforms: typeof platforms;
+  replies: typeof replies;
   seed: typeof seed;
   tickets: typeof tickets;
+  workspaces: typeof workspaces;
 }>;
 
 /**

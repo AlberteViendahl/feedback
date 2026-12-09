@@ -2,9 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import { Activity } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addCategory, toggleCategory } from "@/lib/categories/store";
-import { at, fixtureTickets, makeTicket } from "@/lib/inbox/test-fixtures";
-import { useTicketsStore } from "@/lib/tickets/store";
+import { at, fixtureCategories, fixtureTickets, makeReply, makeTicket } from "@/lib/inbox/test-fixtures";
+import { getMutation, setQueryResult } from "@/lib/test-convex";
 import { Inbox } from "./Inbox";
 
 // Only the system clock is faked (no fake timers), so userEvent keeps working.
@@ -17,9 +16,14 @@ afterEach(() => {
 });
 
 function renderInbox(tickets = fixtureTickets) {
-  useTicketsStore.setState({ tickets });
+  setQueryResult("tickets:getAll", tickets);
   render(<Inbox />);
   return { list: screen.getByRole("list", { name: "Feedback" }) };
+}
+
+/** The fixture tickets with one changed, as Convex returns them after a mutation. */
+function ticketsWith(id: string, changes: Partial<(typeof fixtureTickets)[number]>) {
+  return fixtureTickets.map((ticket) => (ticket._id === id ? { ...ticket, ...changes } : ticket));
 }
 
 function rowTitles(list: HTMLElement) {
@@ -78,13 +82,14 @@ describe("Inbox – reading a ticket (US2)", () => {
     expect(rowFor(list, "Første fejl").getAttribute("aria-current")).toBe("true");
   });
 
-  it("removes Ny for good once a ticket has been opened", async () => {
+  it("asks Convex to mark an opened unread ticket as read", async () => {
     const { list } = renderInbox();
-    expect(within(rowFor(list, "Første fejl")).getByText("Ny")).toBeTruthy();
-
     await userEvent.click(rowFor(list, "Første fejl"));
-    await userEvent.click(rowFor(list, "Et forslag"));
+    expect(getMutation("tickets:markRead")).toHaveBeenCalledWith({ id: "t1", isRead: true });
+  });
 
+  it("shows no Ny on a ticket Convex reports as read", () => {
+    const { list } = renderInbox(ticketsWith("t1", { isRead: true }));
     expect(within(rowFor(list, "Første fejl")).queryByText("Ny")).toBeNull();
   });
 
@@ -140,14 +145,39 @@ describe("Inbox – replying and escalating (US4)", () => {
     return list;
   }
 
-  it("sends an edited reply once and marks the ticket done", async () => {
-    const list = await openTicket("Første fejl");
+  it("sends the edited reply to Convex once, as the current admin, and confirms it", async () => {
+    await openTicket("Første fejl");
     const field = screen.getByRole("textbox");
     await userEvent.clear(field);
     await userEvent.type(field, "Tak, vi kigger på det.");
     await userEvent.click(screen.getByRole("button", { name: "Færdig/send" }));
 
+    expect(getMutation("replies:create")).toHaveBeenCalledTimes(1);
+    expect(getMutation("replies:create")).toHaveBeenCalledWith({
+      ticketId: "t1",
+      text: "Tak, vi kigger på det.",
+      adminUserId: "admin_hussein",
+    });
     expect(screen.getByRole("status").textContent).toBe("Svaret er sendt.");
+  });
+
+  it("says so when Convex refuses the reply", async () => {
+    getMutation("replies:create").mockRejectedValueOnce(new Error("Reply already exists"));
+    await openTicket("Første fejl");
+    await userEvent.click(screen.getByRole("button", { name: "Færdig/send" }));
+    expect(screen.getByRole("status").textContent).toBe("Svaret kunne ikke sendes. Prøv igen.");
+  });
+
+  it("shows an answered ticket's reply read-only, and the ticket as done (US4-3)", async () => {
+    const answered = ticketsWith("t1", {
+      isRead: true,
+      status: "done",
+      completedAt: at("2026-11-17T11:42:00+01:00"),
+      replies: [makeReply("Tak, vi kigger på det.", at("2026-11-17T11:42:00+01:00"), "t1")],
+    });
+    const { list } = renderInbox(answered);
+    await userEvent.click(rowFor(list, "Første fejl"));
+
     expect(screen.getByRole("heading", { name: "Sendt svar · 17. nov. 2026, 11.42" })).toBeTruthy();
     expect(screen.getByText("Tak, vi kigger på det.")).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
@@ -156,38 +186,37 @@ describe("Inbox – replying and escalating (US4)", () => {
     expect(screen.getByRole("button", { name: "Færdig 3" })).toBeTruthy();
   });
 
-  it("still shows the sent reply after reopening the ticket (US4-3)", async () => {
-    const list = await openTicket("Første fejl");
-    await userEvent.click(screen.getByRole("button", { name: "Færdig/send" }));
-    await userEvent.click(rowFor(list, "Et forslag"));
-    await userEvent.click(rowFor(list, "Første fejl"));
-
-    expect(screen.queryByRole("textbox")).toBeNull();
-    expect(screen.getByRole("heading", { name: /^Sendt svar · / })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Færdig/send" })).toBeNull();
-  });
-
   it("cannot send a blank reply", async () => {
     await openTicket("Første fejl");
     await userEvent.clear(screen.getByRole("textbox"));
     expect((screen.getByRole("button", { name: "Færdig/send" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("raises the Færdig count within the selected category", async () => {
-    const { list } = renderInbox();
+  it("counts a done ticket under Færdig within the selected category", async () => {
+    renderInbox(ticketsWith("t1", { status: "done" }));
     await userEvent.selectOptions(screen.getByRole("combobox", { name: /Kategori/ }), "Fejl");
-    expect(screen.getByRole("button", { name: "Færdig 1" })).toBeTruthy();
-
-    await userEvent.click(rowFor(list, "Første fejl"));
-    await userEvent.click(screen.getByRole("button", { name: "Færdig/send" }));
     expect(screen.getByRole("button", { name: "Færdig 2" })).toBeTruthy();
   });
 
-  it("creates one GitHub issue and moves the ticket to I gang", async () => {
-    const list = await openTicket("Et forslag");
+  it("asks Convex to create one GitHub issue and confirms it", async () => {
+    await openTicket("Et forslag");
     await userEvent.click(screen.getByRole("button", { name: "Opret GitHub-issue" }));
 
+    expect(getMutation("tickets:createIssue")).toHaveBeenCalledTimes(1);
+    expect(getMutation("tickets:createIssue")).toHaveBeenCalledWith({ id: "t2" });
     expect(screen.getByRole("status").textContent).toBe("GitHub-issue er oprettet.");
+  });
+
+  it("says so when Convex refuses the issue", async () => {
+    getMutation("tickets:createIssue").mockRejectedValueOnce(new Error("An issue already exists"));
+    await openTicket("Et forslag");
+    await userEvent.click(screen.getByRole("button", { name: "Opret GitHub-issue" }));
+    expect(screen.getByRole("status").textContent).toBe("GitHub-issue kunne ikke oprettes. Prøv igen.");
+  });
+
+  it("shows a ticket with an issue as I gang, without the issue button", async () => {
+    const { list } = renderInbox(ticketsWith("t2", { githubIssueCreated: true, status: "in_progress" }));
+    await userEvent.click(rowFor(list, "Et forslag"));
     expect(within(rowFor(list, "Et forslag")).getByText("I gang")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Opret GitHub-issue" })).toBeNull();
   });
@@ -282,7 +311,6 @@ describe("Inbox – searching (spec 003, US1)", () => {
   });
 
   it("starts empty again when the inbox remounts (FR-015)", async () => {
-    useTicketsStore.setState({ tickets: fixtureTickets });
     const { rerender } = render(<Inbox key="first" />);
     await userEvent.type(searchField(), "forslag");
 
@@ -301,7 +329,6 @@ describe("Inbox – searching (spec 003, US1)", () => {
         </Activity>
       );
     }
-    useTicketsStore.setState({ tickets: fixtureTickets });
     const { rerender } = render(<Page mode="visible" />);
     await userEvent.type(searchField(), "første");
     await userEvent.click(rowFor(screen.getByRole("list", { name: "Feedback" }), "Første fejl"));
@@ -314,8 +341,6 @@ describe("Inbox – searching (spec 003, US1)", () => {
     expect(screen.getByRole("button", { name: "Alle 5" }).getAttribute("aria-pressed")).toBe("true");
     expect(rowTitles(screen.getByRole("list", { name: "Feedback" }))).toHaveLength(fixtureTickets.length);
     expect(screen.getByText("Vælg en feedback i listen for at se detaljerne.")).toBeTruthy();
-    // Ticket changes live in the store and survive: the opened ticket stays read.
-    expect(within(rowFor(screen.getByRole("list", { name: "Feedback" }), "Første fejl")).queryByText("Ny")).toBeNull();
   });
 
   it("finds and shows markup in feedback as plain text (Principle III)", async () => {
@@ -341,18 +366,13 @@ describe("Inbox – key numbers (spec 005)", () => {
     expect(cardNumbers().slice(0, 2)).toEqual(["1", "2"]);
   });
 
-  it("moves an opened ticket from new to in progress (US1)", async () => {
-    const { list } = renderInbox();
-    await userEvent.click(rowFor(list, "Første fejl"));
+  it("counts an opened (read) ticket as in progress, not new (US1)", () => {
+    renderInbox(ticketsWith("t1", { isRead: true }));
     expect(cardNumbers().slice(0, 2)).toEqual(["0", "3"]);
   });
 
-  it("moves a ticket from in progress to done with Done/send (US2)", async () => {
-    const { list } = renderInbox();
-    expect(cardNumbers().slice(1, 3)).toEqual(["2", "2"]);
-    await userEvent.click(rowFor(list, "Generel ros"));
-    await userEvent.type(screen.getByRole("textbox"), " Tak.");
-    await userEvent.click(screen.getByRole("button", { name: "Færdig/send" }));
+  it("counts a ticket answered just now as done, not in progress (US2)", () => {
+    renderInbox(ticketsWith("t4", { status: "done", completedAt: at("2026-11-17T11:40:00+01:00") }));
     expect(cardNumbers().slice(1, 3)).toEqual(["1", "3"]);
   });
 
@@ -379,7 +399,10 @@ describe("Inbox – categories from settings (spec 006)", () => {
   const categorySelect = () => screen.getByRole("combobox", { name: /Kategori/ }) as HTMLSelectElement;
 
   it("offers a category added in settings in the filter, after the others (FR-018)", async () => {
-    addCategory({ name: "Forbedring", icon: "inbox", color: "blue" });
+    setQueryResult("categories:getAll", [
+      ...fixtureCategories,
+      { ...fixtureCategories[0], _id: "c1", name: "Forbedring", icon: "inbox", color: "blue" },
+    ]);
     renderInbox();
     expect(Array.from(categorySelect().options).map((option) => option.textContent)).toEqual([
       "Alle",
@@ -394,7 +417,10 @@ describe("Inbox – categories from settings (spec 006)", () => {
   });
 
   it("is unchanged when a category is switched off (FR-017)", async () => {
-    toggleCategory("bug");
+    setQueryResult(
+      "categories:getAll",
+      fixtureCategories.map((category) => (category._id === "bug" ? { ...category, isEnabled: false } : category)),
+    );
     const { list } = renderInbox();
     expect(within(list).getAllByText("Første fejl")).toHaveLength(1);
     await userEvent.selectOptions(categorySelect(), "Fejl");

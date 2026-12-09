@@ -24,13 +24,13 @@ describe("AdminLayout", () => {
     expect(aside?.parentElement?.className).toContain("app-shell");
   });
 
-  it("shows the mock workspace's counts", () => {
+  it("shows the workspace's count of new feedback", () => {
     render(
       <AdminLayout params={Promise.resolve({})}>
         <p>Indhold</p>
       </AdminLayout>,
     );
-    expect(screen.getByRole("link", { name: /Organic Growth/ }).textContent).toContain("4 nye");
+    expect(screen.getByRole("link", { name: /Organic Growth/ }).textContent).toContain("1 ny");
   });
 
   it("gives tablet and mobile a menu button that opens the side menu", () => {

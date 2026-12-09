@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { fixturePlatforms } from "@/lib/inbox/test-fixtures";
 import { getActiveHref, getMenuHrefs } from "./active-href";
 
-const hrefs = getMenuHrefs(mockPlatforms);
+const hrefs = getMenuHrefs(fixturePlatforms);
 
 describe("getMenuHrefs", () => {
   it("lists the workspace, each platform and settings, in menu order", () => {

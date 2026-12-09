@@ -1,17 +1,20 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { at, makeTicket } from "@/lib/inbox/test-fixtures";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { at, makeTicket, fixturePlatforms } from "@/lib/inbox/test-fixtures";
 import { getPlatform } from "@/lib/platforms/lookup";
 import { ContextTable } from "./ContextTable";
 
 const ticket = makeTicket({ _id: "t", _creationTime: at("2026-10-28T11:42:00+01:00") });
 
-function renderTable(pageUrl = ticket.context.pageUrl) {
+function renderTable(pageUrl = ticket.pageUrl) {
   render(
     <ContextTable
-      context={{ ...ticket.context, pageUrl }}
-      platform={getPlatform(mockPlatforms, ticket.platformId)}
+      pageUrl={pageUrl}
+      browser={ticket.browser}
+      os={ticket.os}
+      screenWidth={ticket.screenWidth}
+      screenHeight={ticket.screenHeight}
+      platform={getPlatform(fixturePlatforms, ticket.platformId)}
       sender={ticket.sender}
       sentAt={ticket._creationTime}
     />,

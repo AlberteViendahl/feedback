@@ -1,12 +1,12 @@
 import { formatDateTime } from "@/lib/inbox/format";
 import type { InboxNotice } from "@/lib/inbox/state";
-import type { Reply } from "@/lib/types";
+import type { ConvexTicket } from "@/lib/types";
 import { BranchIcon } from "@/components/Icons/BranchIcon";
 import { Icon } from "@/components/Icons/Icon";
 
 type ReplySectionProps = {
   /** Set once a reply has been sent: shown read-only instead of the field. */
-  reply: Reply | undefined;
+  reply: ConvexTicket["replies"][number] | undefined;
   replyDraft: string;
   onReplyDraftChange: (text: string) => void;
 };
@@ -16,7 +16,7 @@ export function ReplySection({ reply, replyDraft, onReplyDraftChange }: ReplySec
   if (reply) {
     return (
       <section className="detail__section">
-        <h3 className="reply-label">Sendt svar · {formatDateTime(reply.sentAt)}</h3>
+        <h3 className="reply-label">Sendt svar · {formatDateTime(reply._creationTime)}</h3>
         <p className="textarea text-body reply-sent">{reply.text}</p>
       </section>
     );
@@ -36,7 +36,7 @@ export function ReplySection({ reply, replyDraft, onReplyDraftChange }: ReplySec
 }
 
 type ReplyActionsProps = {
-  reply: Reply | undefined;
+  reply: ConvexTicket["replies"][number] | undefined;
   replyDraft: string;
   githubIssueCreated: boolean;
   notice: InboxNotice;
@@ -46,7 +46,9 @@ type ReplyActionsProps = {
 
 const NOTICE_TEXT: Record<Exclude<InboxNotice, null>, string> = {
   "reply-sent": "Svaret er sendt.",
+  "reply-failed": "Svaret kunne ikke sendes. Prøv igen.",
   "issue-created": "GitHub-issue er oprettet.",
+  "issue-failed": "GitHub-issue kunne ikke oprettes. Prøv igen.",
 };
 
 /** Confirmation and the two actions, pinned to the bottom of the panel. */

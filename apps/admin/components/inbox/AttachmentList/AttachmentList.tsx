@@ -1,9 +1,9 @@
 import { formatDuration, formatFileSize } from "@/lib/inbox/format";
-import type { Attachment } from "@/lib/types";
+import type { ConvexTicket } from "@/lib/types";
 import { Icon } from "@/components/Icons/Icon";
 
 type AttachmentListProps = {
-  attachments: Attachment[];
+  attachments: ConvexTicket["attachments"];
 };
 
 export function AttachmentList({ attachments }: AttachmentListProps) {
@@ -33,7 +33,7 @@ export function AttachmentList({ attachments }: AttachmentListProps) {
                 ·{" "}
                 {attachment.kind === "image"
                   ? formatFileSize(attachment.sizeBytes)
-                  : formatDuration(attachment.durationSeconds)}
+                  : formatDuration(attachment.durationSeconds ?? 0)}
               </span>
             </p>
           </li>

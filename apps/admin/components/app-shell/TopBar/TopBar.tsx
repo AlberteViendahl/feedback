@@ -2,7 +2,8 @@ import type { Ref } from "react";
 import { UserAvatar } from "@/components/UserAvatar/UserAvatar";
 
 type TopBarProps = {
-  userName: string;
+  /** Undefined while the admin loads: no avatar until then. */
+  userName?: string;
   /** The id of the side menu the button opens. */
   menuId: string;
   isMenuOpen: boolean;
@@ -28,7 +29,7 @@ export function TopBar({ userName, menuId, isMenuOpen, onOpenMenu, menuButtonRef
       <p className="top-bar__brand">
         <strong>Feedback</strong> · Admin
       </p>
-      <UserAvatar name={userName} />
+      {userName && <UserAvatar name={userName} />}
     </header>
   );
 }

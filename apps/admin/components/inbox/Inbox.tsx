@@ -2,58 +2,82 @@
 
 import { useLayoutEffect, useReducer } from "react";
 import { getCategory } from "@/lib/categories/state";
-import { useCategoriesStore } from "@/lib/categories/store";
+import { useCategories } from "@/lib/categories/use-categories";
 import { getSearchWords } from "@/lib/inbox/search";
 import { getPlatform } from "@/lib/platforms/lookup";
-import { usePlatformsStore } from "@/lib/platforms/store";
+import { usePlatforms } from "@/lib/platforms/use-platforms";
 import { getCounts, getSelectedTicket, getVisibleTickets } from "@/lib/inbox/select";
 import { createInitialView, inboxViewReducer } from "@/lib/inbox/state";
 import { useNow } from "@/lib/inbox/use-now";
 import { getKeyNumbers } from "@/lib/tickets/key-numbers";
-import { createIssue, markRead, sendReply, useTicketsStore } from "@/lib/tickets/store";
+import { useCreateIssue } from "@/lib/tickets/useCreateIssue";
+import { useCreateReply } from "@/lib/replies/useCreateReply";
+import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
+import { useTickets } from "@/lib/tickets/use-tickets";
 import { KeyNumbers } from "./KeyNumbers/KeyNumbers";
 import { SearchBar } from "./SearchBar/SearchBar";
 import { Toolbar } from "./Toolbar/Toolbar";
 import { TicketDetail } from "./TicketDetail/TicketDetail";
 import { TicketList } from "./TicketList/TicketList";
 
+
 /**
- * The inbox, reading and changing tickets through the shared ticket store (with Convex, swap the
- * store for queries). Only the view (search, filters, open ticket, draft, notice) is kept here,
- * and it resets whenever the inbox is hidden or remounts.
+ * The inbox, reading tickets from Convex and changing them through Convex mutations. Only the
+ * view (search, filters, open ticket, draft, notice) is kept here, and it resets whenever the
+ * inbox is hidden or remounts.
  */
 export function Inbox() {
-  const tickets = useTicketsStore((state) => state.tickets);
-  const categories = useCategoriesStore((state) => state.categories);
-  const platforms = usePlatformsStore((state) => state.platforms);
+  const tickets = useTickets();
+  const sendReply = useCreateReply();
+  const admin = useCurrentAdmin();
+  const createIssue = useCreateIssue();
+  const categories = useCategories() ?? [];
+  const platforms = usePlatforms() ?? [];
   const [view, dispatch] = useReducer(inboxViewReducer, undefined, createInitialView);
   const now = useNow();
 
   // With Cache Components, Next.js hides this page with <Activity> when the admin navigates
   // away, instead of unmounting it. Reset the view as it is hidden, so it starts fresh on return
-  // (spec 002 FR-017, spec 003 FR-015, research R9). Ticket changes live in the ticket store.
+  // (spec 002 FR-017, spec 003 FR-015, research R9). Ticket changes live in Convex.
   useLayoutEffect(() => () => dispatch({ type: "reset" }), []);
+
+  if(tickets === undefined){
+    return (
+    <>
+      Indlæser…
+    </>
+    )
+  }
+
   const selected = getSelectedTicket(tickets, view, platforms);
-  const selectedCategory = selected ? getCategory(categories, selected.category) : undefined;
+  const selectedCategory = selected ? getCategory(categories, selected.categoryId) : undefined;
   const selectedPlatform = selected ? getPlatform(platforms, selected.platformId) : undefined;
 
   function handleSelect(id: string) {
     dispatch({ type: "select", id });
-    markRead(id);
   }
 
-  function handleSendReply() {
+  async function handleSendReply() {
     const text = view.replyDraft.trim();
-    if (!selected || selected.reply || text === "") return;
-    // The clock is read in the event handler, never while rendering (spec 001 research R2).
-    sendReply(selected._id, text, Date.now());
-    dispatch({ type: "showNotice", notice: "reply-sent" });
+    
+    if (!selected || !admin || selected.replies.length > 0 || text === "") return;
+
+    try {
+      await sendReply({ticketId: selected._id, text, adminUserId: admin._id});
+      dispatch({ type: "showNotice", notice: "reply-sent" });
+    } catch {
+      dispatch({ type: "showNotice", notice: "reply-failed" });
+    }
   }
 
-  function handleCreateIssue() {
+  async function handleCreateIssue() {
     if (!selected || selected.githubIssueCreated) return;
-    createIssue(selected._id);
-    dispatch({ type: "showNotice", notice: "issue-created" });
+    try {
+      await createIssue({ id: selected._id });
+      dispatch({ type: "showNotice", notice: "issue-created" });
+    } catch {
+      dispatch({ type: "showNotice", notice: "issue-failed" });
+    }
   }
 
   return (
@@ -62,7 +86,7 @@ export function Inbox() {
       <SearchBar value={view.search} onChange={(value) => dispatch({ type: "setSearch", value })} />
       <section className="inbox" aria-label="Feedback-indbakke">
         {/* Counts every ticket, so search and filters never change it (spec 005 FR-007). */}
-        <KeyNumbers numbers={getKeyNumbers(tickets, now)} />
+        <KeyNumbers numbers={getKeyNumbers(tickets, categories, now)} />
         <Toolbar
           categories={categories}
           statusFilter={view.statusFilter}

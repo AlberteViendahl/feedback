@@ -4,17 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icons/Icon";
 import { sortPlatforms } from "@/lib/platforms/lookup";
-import { usePlatformsStore } from "@/lib/platforms/store";
+import { usePlatforms } from "@/lib/platforms/use-platforms";
 import { SETTINGS_HREF, getActiveHref, getMenuHrefs, platformHref } from "@/lib/side-menu/active-href";
 import { getNewCounts } from "@/lib/tickets/counts";
-import { useTicketsStore } from "@/lib/tickets/store";
-import type { AdminUser, Platform, Workspace } from "@/lib/types";
+import type { Platform } from "@/lib/types";
 import { NavItem } from "./NavItem/NavItem";
 import { UserBlock } from "./UserBlock/UserBlock";
+import { useTickets } from "@/lib/tickets/use-tickets";
+import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
+import { useCurrentWorkspace } from "@/lib/workspaces/useCurrentWorkspace";
 
 type SideMenuProps = {
-  workspace: Workspace;
-  user: AdminUser;
   /** Pass null to skip reading the URL (the layout's Suspense fallback). Omit to use the URL. */
   activeHref?: string | null;
 };
@@ -39,12 +39,22 @@ function PlatformIcon({ platform }: { platform: Platform }) {
   );
 }
 
-/** The main menu, with live counts from the ticket store and the current page highlighted. */
-export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
+/**
+ * The main menu, with live counts from Convex and the current page highlighted. The workspace
+ * name and the user block are left out until the workspace and admin have loaded.
+ */
+export function SideMenu({ activeHref }: SideMenuProps) {
   // Hooks must run before the early return below (React's rules of hooks).
-  const tickets = useTicketsStore((state) => state.tickets);
-  const platforms = usePlatformsStore((state) => state.platforms);
-  if (activeHref === undefined) return <SideMenuAtCurrentUrl workspace={workspace} user={user} />;
+  const tickets = useTickets() ?? [];
+  const platforms = usePlatforms() ?? [];
+  const workspace = useCurrentWorkspace();
+  const admin = useCurrentAdmin();
+
+  if (activeHref === undefined) {
+    return (
+      <SideMenuAtCurrentUrl />
+    )
+  }
   const counts = getNewCounts(tickets, platforms);
 
   return (
@@ -54,13 +64,15 @@ export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
       </Link>
 
       <div className="side-menu__scroll">
-        <NavItem
-          href="/"
-          label={workspace.name}
-          icon={<Icon name="workspace-avatar" className="shrink-0" />}
-          count={counts.total}
-          isActive={activeHref === "/"}
-        />
+        {workspace && (
+          <NavItem
+            href="/"
+            label={workspace.name}
+            icon={<Icon name="workspace-avatar" className="shrink-0" />}
+            count={counts.total}
+            isActive={activeHref === "/"}
+          />
+        )}
 
         <p className="text-overline side-menu__section-label">Platforme</p>
         <div className="side-menu__platforms">
@@ -85,7 +97,7 @@ export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
           isActive={activeHref === SETTINGS_HREF}
         />
         <div className="divider" />
-        <UserBlock user={user} workspaceName={workspace.name} />
+        {admin && workspace && <UserBlock user={admin} workspaceName={workspace.name} />}
       </div>
     </nav>
   );
@@ -93,9 +105,9 @@ export function SideMenu({ workspace, user, activeHref }: SideMenuProps) {
 
 // usePathname suspends on unknown dynamic params under Cache Components, so it lives in its
 // own component that the layout wraps in <Suspense> (spec 002, research R5).
-function SideMenuAtCurrentUrl({ workspace, user }: Omit<SideMenuProps, "activeHref">) {
+function SideMenuAtCurrentUrl() {
   const pathname = usePathname();
-  const platforms = usePlatformsStore((state) => state.platforms);
+  const platforms = usePlatforms() ?? [];
   const activeHref = getActiveHref(pathname, getMenuHrefs(platforms));
-  return <SideMenu workspace={workspace} user={user} activeHref={activeHref} />;
+  return <SideMenu activeHref={activeHref} />;
 }

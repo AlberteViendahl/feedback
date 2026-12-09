@@ -1,11 +1,11 @@
 import { formatRelativeTime, formatShortDate, getPagePath } from "@/lib/inbox/format";
-import type { Category, Platform, Ticket } from "@/lib/types";
+import type { Category, Platform, ConvexTicket } from "@/lib/types";
 import { CATEGORY_ICONS } from "@/components/Icons/category-icons";
 import { PaperclipIcon } from "@/components/Icons/PaperclipIcon";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 
 type TicketRowProps = {
-  ticket: Ticket;
+  ticket: ConvexTicket;
   /** The ticket's category; undefined shows no category icon. */
   category: Category | undefined;
   /** The platform it was sent from; undefined leaves the name out. */
@@ -17,7 +17,7 @@ type TicketRowProps = {
 };
 
 export function TicketRow({ ticket, category, platform, isSelected, now, onSelect }: TicketRowProps) {
-  const { sender, context, attachments } = ticket;
+  const { sender, pageUrl, attachments } = ticket;
   const CategoryIcon = category && CATEGORY_ICONS[category.icon].Icon;
   const time =
     now === null ? formatShortDate(ticket._creationTime) : formatRelativeTime(ticket._creationTime, now);
@@ -39,7 +39,7 @@ export function TicketRow({ ticket, category, platform, isSelected, now, onSelec
         <span className="text-meta ticket-row__aside">{time}</span>
         <span className="text-meta ticket-row__meta">
           <span className="truncate-line">
-            {[sender.email, platform?.name, getPagePath(context.pageUrl)].filter(Boolean).join(" · ")}
+            {[sender.email, platform?.name, getPagePath(pageUrl)].filter(Boolean).join(" · ")}
           </span>
           {attachments.length > 0 && (
             <span className="ticket-row__meta shrink-0">

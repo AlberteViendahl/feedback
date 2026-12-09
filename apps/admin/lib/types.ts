@@ -5,6 +5,9 @@
  * `Doc<"tickets">` and friends from `convex/_generated/dataModel` and delete this module.
  */
 
+import type { FunctionReturnType } from "convex/server";
+import type { api } from "../../../convex/_generated/api";
+
 /** Shaped like a document in the planned Convex `categories` table (spec 006). */
 export type Category = {
   _id: string;
@@ -71,10 +74,20 @@ export type Ticket = {
   githubIssueCreated: boolean;
   completedAt?: number; // Time the ticket was completed (status done), in milliseconds since epoch. Spec 005.
   reply?: Reply;
-  sender: Sender;
+  senderId: string;
+  sender: Sender | null;
   context: FeedbackContext;
   attachments: Attachment[];
+  // ----------------
+  pageUrl: string;
+  os: string;
+  screenWidth: string;
+  screenHeight: string;
+  browser: string;
 };
+
+/** One ticket as returned by the Convex `getAll` query, with its sender attached. */
+export type ConvexTicket = FunctionReturnType<typeof api.tickets.getAll>[number];
 
 // ------------------------ Not present in database ------------------------
 export type FeedbackContext = {

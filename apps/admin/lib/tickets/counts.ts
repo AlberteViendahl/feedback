@@ -1,4 +1,4 @@
-import type { Platform, Ticket } from "@/lib/types";
+import type { Platform, ConvexTicket } from "@/lib/types";
 
 /** New (unopened) feedback per platform and for the whole workspace. */
 export type NewCounts = {
@@ -7,7 +7,7 @@ export type NewCounts = {
   byPlatform: Record<Platform["_id"], number>;
 };
 
-export function getNewCounts(tickets: Ticket[], platforms: Platform[]): NewCounts {
+export function getNewCounts(tickets: ConvexTicket[], platforms: Platform[]): NewCounts {
   const byPlatform: Record<Platform["_id"], number> = Object.fromEntries(
     platforms.map((platform) => [platform._id, 0]),
   );

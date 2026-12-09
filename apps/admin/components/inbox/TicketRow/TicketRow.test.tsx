@@ -2,9 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { getCategory } from "@/lib/categories/state";
-import { at, makeTicket } from "@/lib/inbox/test-fixtures";
-import { mockCategories } from "@/lib/mock-categories";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { at, makeTicket, fixtureCategories, fixturePlatforms } from "@/lib/inbox/test-fixtures";
 import { getPlatform } from "@/lib/platforms/lookup";
 import type { Category } from "@/lib/types";
 import { TicketRow } from "./TicketRow";
@@ -27,8 +25,8 @@ function renderRow(props: Partial<Parameters<typeof TicketRow>[0]> = {}) {
   render(
     <TicketRow
       ticket={shown}
-      category={getCategory(mockCategories, shown.category)}
-      platform={getPlatform(mockPlatforms, shown.platformId)}
+      category={getCategory(fixtureCategories, shown.categoryId)}
+      platform={getPlatform(fixturePlatforms, shown.platformId)}
       isSelected={false}
       now={now}
       onSelect={onSelect}
@@ -55,7 +53,7 @@ describe("TicketRow", () => {
     ["idea", "Forslag", "yellow"],
     ["general", "Generel feedback", "teal"],
   ] as const)("shows the %s icon named %s in %s", (category, label, color) => {
-    renderRow({ ticket: { ...ticket, category } });
+    renderRow({ ticket: { ...ticket, categoryId: category as typeof ticket.categoryId } });
     expect(screen.getByRole("img", { name: label }).parentElement?.className).toBe(
       `category-badge category-badge--${color}`,
     );
@@ -63,13 +61,13 @@ describe("TicketRow", () => {
 
   it("draws an added category with its own icon, name and colour (spec 006, FR-015)", () => {
     const added: Category = {
-      ...mockCategories[0],
+      ...fixtureCategories[0],
       _id: "c1",
       name: "Forbedring",
       icon: "inbox",
       color: "blue",
     };
-    renderRow({ ticket: { ...ticket, category: "c1" }, category: added });
+    renderRow({ ticket: { ...ticket, categoryId: "c1" as typeof ticket.categoryId }, category: added });
     expect(screen.getByRole("img", { name: "Forbedring" }).parentElement?.className).toBe(
       "category-badge category-badge--blue",
     );

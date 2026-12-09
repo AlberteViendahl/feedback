@@ -2,10 +2,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { STANDARD_REPLY } from "@/lib/inbox/state";
-import { at } from "@/lib/inbox/test-fixtures";
+import { at, makeReply } from "@/lib/inbox/test-fixtures";
 import { ReplyActions, ReplySection } from "./ReplySection";
 
-const sentReply = { text: "Tak for din besked.\nVi vender tilbage.", sentAt: at("2026-10-28T11:42:00+01:00") };
+const sentReply = makeReply("Tak for din besked.\nVi vender tilbage.", at("2026-10-28T11:42:00+01:00"));
 
 describe("ReplySection", () => {
   it("shows an editable field with the draft", async () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { mockPlatforms } from "@/lib/mock-platforms";
+import { fixturePlatforms } from "@/lib/inbox/test-fixtures";
 import { getPlatform, getPlatformBySlug, sortPlatforms } from "./lookup";
 
-const [geotracking, simpleserp] = mockPlatforms;
+const [geotracking, simpleserp] = fixturePlatforms;
 
 describe("platform lookup", () => {
   it("sorts by sortOrder", () => {
@@ -13,15 +13,15 @@ describe("platform lookup", () => {
   });
 
   it("finds a platform by id", () => {
-    expect(getPlatform(mockPlatforms, "pl_simpleserp")).toBe(simpleserp);
-    expect(getPlatform(mockPlatforms, "nope")).toBeUndefined();
+    expect(getPlatform(fixturePlatforms, "pl_simpleserp")).toBe(simpleserp);
+    expect(getPlatform(fixturePlatforms, "nope")).toBeUndefined();
   });
 
   it.each(["geotracking", "simpleserp"])("finds %s by slug", (slug) => {
-    expect(getPlatformBySlug(mockPlatforms, slug)?.slug).toBe(slug);
+    expect(getPlatformBySlug(fixturePlatforms, slug)?.slug).toBe(slug);
   });
 
   it.each(["foo", "", "GEOtracking"])("finds nothing for %j", (slug) => {
-    expect(getPlatformBySlug(mockPlatforms, slug)).toBeUndefined();
+    expect(getPlatformBySlug(fixturePlatforms, slug)).toBeUndefined();
   });
 });
