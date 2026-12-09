@@ -658,7 +658,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   MockWorkspace[/"lib/mock-workspace.ts<br/>mockWorkspace, mockUser"/]:::mock
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll, markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll"}}:::convex
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll"}}:::convex
   MockCategories[/"lib/mock-categories.ts<br/>mockCategories"/]:::mock
   CategoryStore[("useCategoriesStore<br/>lib/categories/store.ts<br/>{ categories }")]:::store
   PlatformHeading["PlatformHeading<br/>on /platforms/[platform]"]:::component
@@ -727,8 +727,9 @@ flowchart TD
 There are four data sources: `AdminLayout` is the only reader of the workspace and user mock and
 passes them down as props, categories live in their own Zustand store, and tickets and platforms
 live in the Convex database. `useTickets` (`lib/tickets/use-tickets.ts`) wraps
-`useQuery(api.tickets.getAll)`, which returns every ticket with its sender, attachments and
-replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived from that query's
+`useQuery(api.tickets.getAll)`, which returns the current admin's workspace's tickets (through the
+workspace's platforms, as a ticket has no `workspaceId` of its own) with their sender, attachments
+and replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived from that query's
 return type. `SideMenu` (unread counts) and `Inbox` both call `useTickets`; the Convex client
 shares one live subscription between them, so opening a ticket updates the menu count at once.
 While the tickets load, `Inbox` shows "Indlæser…" and `SideMenu` counts an empty list.
@@ -776,10 +777,8 @@ Unclear in the code:
 - Categories are still mock data with mock ids. A Convex ticket's `categoryId` therefore matches
   no entry in the store, so the inbox shows no category badges and the bug key numbers stay at 0,
   until categories also come from Convex.
-- `tickets.getAll` returns every ticket in every workspace and checks no login, while
-  `platforms.getAll` returns only the current admin's workspace. So the inbox also lists other
-  workspaces' tickets, without a platform name; scoping the tickets to the workspace is not done
-  yet.
+- There is no login yet: "the current admin" is simply the first admin user, so every visitor
+  sees that admin's workspace.
 - Nothing resets the category store on log-out any more (`ResetTickets` did this until it was
   removed with the old ticket store). The store has no persistence middleware, so a full page
   reload still brings back the mock categories.

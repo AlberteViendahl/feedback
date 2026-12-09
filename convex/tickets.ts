@@ -1,10 +1,30 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { getCurrentAdmin } from "./lib/currentAdmin";
 
 export const getAll = query({
   args: {},
   handler: async (ctx) => {
-    const tickets = await ctx.db.query("tickets").collect(); // We fetch all the ticekts
+    // Only the current admin's workspace. A ticket has no workspaceId of its own: it belongs to a
+    // platform, which belongs to a workspace. So we fetch the workspace's platforms first, then
+    // each platform's tickets.
+    const admin = await getCurrentAdmin(ctx);
+    if (!admin) return [];
+
+    const platforms = await ctx.db
+      .query("platforms")
+      .withIndex("by_workspaceId", (q) => q.eq("workspaceId", admin.workspaceId))
+      .collect();
+
+    const ticketsPerPlatform = await Promise.all(
+      platforms.map((platform) =>
+        ctx.db
+          .query("tickets")
+          .withIndex("by_platformId", (q) => q.eq("platformId", platform._id))
+          .collect()
+      )
+    );
+    const tickets = ticketsPerPlatform.flat(); // One list instead of one list per platform
 
     return await Promise.all(
       tickets.map(async (ticket) => {// We map through the tickets
