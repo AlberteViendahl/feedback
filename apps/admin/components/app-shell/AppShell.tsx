@@ -2,11 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "@/components/Icons/Icon";
-import type { AdminUser } from "@/lib/types";
+import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
 import { TopBar } from "./TopBar/TopBar";
 
 type AppShellProps = {
-  user: AdminUser;
   /** The side menu: a column on desktop, a drawer that slides in on tablet and mobile. */
   menu: ReactNode;
   children: ReactNode;
@@ -16,7 +15,8 @@ type AppShellProps = {
  * Frame for the admin pages. Below the `lg` breakpoint (see globals.css) the side menu hides
  * behind the top bar's menu button and slides in over the page, which goes inert meanwhile.
  */
-export function AppShell({ user, menu, children }: AppShellProps) {
+export function AppShell({ menu, children }: AppShellProps) {
+  const admin = useCurrentAdmin();
   const menuId = useId();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +59,7 @@ export function AppShell({ user, menu, children }: AppShellProps) {
   return (
     <div className={isMenuOpen ? "app-shell app-shell--menu-open" : "app-shell"}>
       <TopBar
-        userName={user.name}
+        userName={admin?.name}
         menuId={menuId}
         isMenuOpen={isMenuOpen}
         onOpenMenu={() => setIsMenuOpen(true)}
