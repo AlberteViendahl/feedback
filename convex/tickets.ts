@@ -68,3 +68,18 @@ export const markRead = mutation({ // We create a function for marking tickets a
     await ctx.db.patch("tickets", id, { isRead: args.isRead }); // We set the isRead to the argument that we send in the actual component
   }
 })
+// Marks that a GitHub issue was created for the ticket. No real GitHub call yet.
+// A ticket that is not done moves to "in progress", as the work has now started.
+export const createIssue = mutation({
+  args: { id: v.id("tickets") },
+  handler: async (ctx, args) => {
+    const ticket = await ctx.db.get("tickets", args.id);
+    if (!ticket) throw new Error("Unknown ticket");
+    if (ticket.githubIssueCreated) throw new Error("An issue already exists for this ticket");
+
+    await ctx.db.patch("tickets", args.id, {
+      githubIssueCreated: true,
+      status: ticket.status === "done" ? "done" : "in_progress",
+    });
+  },
+});
