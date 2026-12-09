@@ -14,6 +14,7 @@ import { useCreateIssue } from "@/lib/tickets/useCreateIssue";
 import { useCreateReply } from "@/lib/replies/useCreateReply";
 import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
 import { useTickets } from "@/lib/tickets/use-tickets";
+import type { Platform } from "@/lib/types";
 import { KeyNumbers } from "./KeyNumbers/KeyNumbers";
 import { SearchBar } from "./SearchBar/SearchBar";
 import { Toolbar } from "./Toolbar/Toolbar";
@@ -21,13 +22,18 @@ import { TicketDetail } from "./TicketDetail/TicketDetail";
 import { TicketList } from "./TicketList/TicketList";
 
 
+type InboxProps = {
+  /** Show only this platform's tickets (on a platform page); without it, all of the workspace's. */
+  platformId?: Platform["_id"];
+};
+
 /**
  * The inbox, reading tickets from Convex and changing them through Convex mutations. Only the
  * view (search, filters, open ticket, draft, notice) is kept here, and it resets whenever the
  * inbox is hidden or remounts.
  */
-export function Inbox() {
-  const tickets = useTickets();
+export function Inbox({ platformId }: InboxProps) {
+  const allTickets = useTickets();
   const sendReply = useCreateReply();
   const admin = useCurrentAdmin();
   const createIssue = useCreateIssue();
@@ -41,13 +47,17 @@ export function Inbox() {
   // (spec 002 FR-017, spec 003 FR-015, research R9). Ticket changes live in Convex.
   useLayoutEffect(() => () => dispatch({ type: "reset" }), []);
 
-  if(tickets === undefined){
+  if(allTickets === undefined){
     return (
     <>
       Indlæser…
     </>
     )
   }
+
+  // Everything below (list, counts, key numbers, search, the open ticket) sees only these.
+  const tickets =
+    platformId === undefined ? allTickets : allTickets.filter((ticket) => ticket.platformId === platformId);
 
   const selected = getSelectedTicket(tickets, view, platforms);
   const selectedCategory = selected ? getCategory(categories, selected.categoryId) : undefined;
