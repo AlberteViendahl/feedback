@@ -55,7 +55,7 @@ export function Inbox() {
 
   function handleSendReply() {
     const text = view.replyDraft.trim();
-    if (!selected || selected.replies || text === "") return;
+    if (!selected || selected.replies.length > 0 || text === "") return;
     // The clock is read in the event handler, never while rendering (spec 001 research R2).
     sendReply(selected._id, text, Date.now());
     dispatch({ type: "showNotice", notice: "reply-sent" });
