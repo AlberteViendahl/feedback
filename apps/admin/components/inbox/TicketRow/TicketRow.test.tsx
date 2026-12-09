@@ -25,7 +25,7 @@ function renderRow(props: Partial<Parameters<typeof TicketRow>[0]> = {}) {
   render(
     <TicketRow
       ticket={shown}
-      category={getCategory(fixtureCategories, shown.category)}
+      category={getCategory(fixtureCategories, shown.categoryId)}
       platform={getPlatform(fixturePlatforms, shown.platformId)}
       isSelected={false}
       now={now}
@@ -53,7 +53,7 @@ describe("TicketRow", () => {
     ["idea", "Forslag", "yellow"],
     ["general", "Generel feedback", "teal"],
   ] as const)("shows the %s icon named %s in %s", (category, label, color) => {
-    renderRow({ ticket: { ...ticket, category } });
+    renderRow({ ticket: { ...ticket, categoryId: category as typeof ticket.categoryId } });
     expect(screen.getByRole("img", { name: label }).parentElement?.className).toBe(
       `category-badge category-badge--${color}`,
     );
@@ -67,7 +67,7 @@ describe("TicketRow", () => {
       icon: "inbox",
       color: "blue",
     };
-    renderRow({ ticket: { ...ticket, category: "c1" }, category: added });
+    renderRow({ ticket: { ...ticket, categoryId: "c1" as typeof ticket.categoryId }, category: added });
     expect(screen.getByRole("img", { name: "Forbedring" }).parentElement?.className).toBe(
       "category-badge category-badge--blue",
     );

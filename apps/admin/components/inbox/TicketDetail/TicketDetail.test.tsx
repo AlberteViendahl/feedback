@@ -19,7 +19,7 @@ function renderDetail(shown: Ticket | null) {
   return render(
     <TicketDetail
       ticket={shown}
-      category={shown ? getCategory(fixtureCategories, shown.category) : undefined}
+      category={shown ? getCategory(fixtureCategories, shown.categoryId) : undefined}
       platform={shown ? getPlatform(fixturePlatforms, shown.platformId) : undefined}
       replyDraft={STANDARD_REPLY}
       notice={null}

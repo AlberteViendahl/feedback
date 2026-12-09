@@ -6,10 +6,14 @@ import { ContextTable } from "./ContextTable";
 
 const ticket = makeTicket({ _id: "t", _creationTime: at("2026-10-28T11:42:00+01:00") });
 
-function renderTable(pageUrl = ticket.context.pageUrl) {
+function renderTable(pageUrl = ticket.pageUrl) {
   render(
     <ContextTable
-      context={{ ...ticket.context, pageUrl }}
+      pageUrl={pageUrl}
+      browser={ticket.browser}
+      os={ticket.os}
+      screenWidth={ticket.screenWidth}
+      screenHeight={ticket.screenHeight}
       platform={getPlatform(fixturePlatforms, ticket.platformId)}
       sender={ticket.sender}
       sentAt={ticket._creationTime}

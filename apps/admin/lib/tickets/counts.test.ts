@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { makeTicket, fixturePlatforms } from "@/lib/inbox/test-fixtures";
-import type { Platform, Ticket } from "@/lib/types";
+import type { ConvexTicket, Platform } from "@/lib/types";
 import { formatNewCount, getNewCounts } from "./counts";
 
-function ticket(id: string, platformId: Platform["_id"], isRead: boolean): Ticket {
+function ticket(id: string, platformId: Platform["_id"], isRead: boolean): ConvexTicket {
   return makeTicket({ _id: id, platformId, isRead });
 }
 
