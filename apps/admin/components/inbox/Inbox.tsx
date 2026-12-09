@@ -10,7 +10,7 @@ import { getCounts, getSelectedTicket, getVisibleTickets } from "@/lib/inbox/sel
 import { createInitialView, inboxViewReducer } from "@/lib/inbox/state";
 import { useNow } from "@/lib/inbox/use-now";
 import { getKeyNumbers } from "@/lib/tickets/key-numbers";
-import { createIssue } from "@/lib/tickets/store";
+import { useCreateIssue } from "@/lib/tickets/useCreateIssue";
 import { useCreateReply } from "@/lib/replies/useCreateReply";
 import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
 import { useTickets } from "@/lib/tickets/use-tickets";
@@ -30,6 +30,7 @@ export function Inbox() {
   const tickets = useTickets();
   const sendReply = useCreateReply();
   const admin = useCurrentAdmin();
+  const createIssue = useCreateIssue();
   const categories = useCategoriesStore((state) => state.categories);
   const platforms = usePlatformsStore((state) => state.platforms);
   const [view, dispatch] = useReducer(inboxViewReducer, undefined, createInitialView);
@@ -69,10 +70,14 @@ export function Inbox() {
     }
   }
 
-  function handleCreateIssue() {
+  async function handleCreateIssue() {
     if (!selected || selected.githubIssueCreated) return;
-    createIssue(selected._id);
-    dispatch({ type: "showNotice", notice: "issue-created" });
+    try {
+      await createIssue({ id: selected._id });
+      dispatch({ type: "showNotice", notice: "issue-created" });
+    } catch {
+      dispatch({ type: "showNotice", notice: "issue-failed" });
+    }
   }
 
   return (

@@ -48,6 +48,7 @@ const NOTICE_TEXT: Record<Exclude<InboxNotice, null>, string> = {
   "reply-sent": "Svaret er sendt.",
   "reply-failed": "Svaret kunne ikke sendes. Prøv igen.",
   "issue-created": "GitHub-issue er oprettet.",
+  "issue-failed": "GitHub-issue kunne ikke oprettes. Prøv igen.",
 };
 
 /** Confirmation and the two actions, pinned to the bottom of the panel. */
