@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useReducer } from "react";
 import { getCategory } from "@/lib/categories/state";
-import { useCategoriesStore } from "@/lib/categories/store";
+import { useCategories } from "@/lib/categories/use-categories";
 import { getSearchWords } from "@/lib/inbox/search";
 import { getPlatform } from "@/lib/platforms/lookup";
 import { usePlatforms } from "@/lib/platforms/use-platforms";
@@ -31,7 +31,7 @@ export function Inbox() {
   const sendReply = useCreateReply();
   const admin = useCurrentAdmin();
   const createIssue = useCreateIssue();
-  const categories = useCategoriesStore((state) => state.categories);
+  const categories = useCategories() ?? [];
   const platforms = usePlatforms() ?? [];
   const [view, dispatch] = useReducer(inboxViewReducer, undefined, createInitialView);
   const now = useNow();

@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { addCategory, toggleCategory, useCategoriesStore } from "@/lib/categories/store";
+import { useCategories } from "@/lib/categories/use-categories";
+import { useCreateCategory } from "@/lib/categories/useCreateCategory";
+import { useToggleCategory } from "@/lib/categories/useToggleCategory";
 import { AddCategoryModal } from "./AddCategoryModal/AddCategoryModal";
 import { CategoryRow } from "./CategoryRow/CategoryRow";
 
 /** The Categories card on the settings page: list, on/off switches and the add dialog (spec 006). */
 export function CategorySettings() {
-  const categories = useCategoriesStore((state) => state.categories);
+  const categories = useCategories() ?? [];
+  const createCategory = useCreateCategory();
+  const toggleCategory = useToggleCategory();
   const [isAdding, setIsAdding] = useState(false);
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -54,16 +58,23 @@ export function CategorySettings() {
 
       <ul>
         {categories.map((category) => (
-          <CategoryRow key={category._id} category={category} onToggle={toggleCategory} />
+          <CategoryRow
+            key={category._id}
+            category={category}
+            onToggle={() => toggleCategory({ id: category._id })}
+          />
         ))}
       </ul>
 
       {isAdding && (
         <AddCategoryModal
           categories={categories}
-          onAdd={(input) => {
-            addCategory(input);
-            close();
+          onAdd={async (input) => {
+            // Closes only once the category is saved; on failure the dialog stays open.
+            try {
+              await createCategory(input);
+              close();
+            } catch {}
           }}
           onClose={close}
         />
