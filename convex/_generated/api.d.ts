@@ -11,6 +11,7 @@
 import type * as adminUsers from "../adminUsers.js";
 import type * as auth from "../auth.js";
 import type * as categories from "../categories.js";
+import type * as lib_adminTicket from "../lib/adminTicket.js";
 import type * as lib_currentAdmin from "../lib/currentAdmin.js";
 import type * as platforms from "../platforms.js";
 import type * as replies from "../replies.js";
@@ -29,6 +30,7 @@ declare const fullApi: ApiFromModules<{
   adminUsers: typeof adminUsers;
   auth: typeof auth;
   categories: typeof categories;
+  "lib/adminTicket": typeof lib_adminTicket;
   "lib/currentAdmin": typeof lib_currentAdmin;
   platforms: typeof platforms;
   replies: typeof replies;

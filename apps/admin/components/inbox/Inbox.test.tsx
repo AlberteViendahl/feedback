@@ -145,7 +145,7 @@ describe("Inbox – replying and escalating (US4)", () => {
     return list;
   }
 
-  it("sends the edited reply to Convex once, as the current admin, and confirms it", async () => {
+  it("sends the edited reply to Convex once and confirms it", async () => {
     await openTicket("Første fejl");
     const field = screen.getByRole("textbox");
     await userEvent.clear(field);
@@ -156,7 +156,6 @@ describe("Inbox – replying and escalating (US4)", () => {
     expect(getMutation("replies:create")).toHaveBeenCalledWith({
       ticketId: "t1",
       text: "Tak, vi kigger på det.",
-      adminUserId: "admin_hussein",
     });
     expect(screen.getByRole("status").textContent).toBe("Svaret er sendt.");
   });

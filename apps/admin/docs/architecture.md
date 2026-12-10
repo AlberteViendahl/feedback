@@ -421,7 +421,7 @@ flowchart TD
   AppShell -- "props: children" --> Home
   Home --> Inbox
   Convex -- "convex: useTickets" --> SideMenu
-  Convex -- "convex: useTickets, useCurrentAdmin" --> Inbox
+  Convex -- "convex: useTickets" --> Inbox
   Inbox -. "convex: useCreateReply, useCreateIssue" .-> Convex
   TicketDetail -. "convex: useMarkRead" .-> Convex
   Inbox -- "props" --> SearchBar
@@ -748,7 +748,7 @@ flowchart TD
   AppShell -- "props: userName" --> TopBar
   Convex -- "convex: useCurrentWorkspace, useCurrentAdmin" --> SideMenu
   Convex -- "convex: useTickets" --> SideMenu
-  Convex -- "convex: useTickets, useCurrentAdmin" --> Inbox
+  Convex -- "convex: useTickets" --> Inbox
   Inbox -- "props: search" --> SearchBar
   Inbox -- "props: key numbers" --> KeyNumbers
   Inbox -- "props: filters, counts" --> Toolbar
@@ -785,7 +785,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent<br/>convex/auth.ts: isAuthenticated, refreshSession, signOut,<br/>sendEmailMagicLink, signInWithEmailMagicLink<br/>convex/users.ts: createUser, onSignIn (invite check)<br/>convex/lib/currentAdmin.ts: getCurrentAdmin (the logged-in admin)"}}:::convex
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue (own tickets only)<br/>convex/replies.ts: create (as the logged-in admin)<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent<br/>convex/auth.ts: isAuthenticated, refreshSession, signOut,<br/>sendEmailMagicLink, signInWithEmailMagicLink<br/>convex/users.ts: createUser, onSignIn (invite check)<br/>convex/lib/currentAdmin.ts: getCurrentAdmin (the logged-in admin)"}}:::convex
   Proxy["proxy.ts<br/>convexAuthNextjsProxy (lib/convexAuth.tsx)"]:::server
   SignIn["/auth/signin<br/>auth.convexProxyHandler (lib/serverAuth.ts)"]:::server
   Refresh["/auth/refresh<br/>auth.refreshHandler"]:::server
@@ -842,7 +842,6 @@ flowchart TD
   SideMenu -- "props: user, workspaceName" --> UserBlock
 
   Convex -- "convex: useTickets → tickets.getAll<br/>tickets with sender, attachments, replies" --> Inbox
-  Convex -- "convex: useCurrentAdmin → adminUsers.getCurrent<br/>admin" --> Inbox
   Inbox -- "props: search" --> SearchBar
   Inbox -- "props: numbers<br/>getKeyNumbers(tickets, categories, now)" --> KeyNumbers
   Inbox -- "props: filters, sortOrder, counts" --> Toolbar
@@ -923,8 +922,11 @@ Ticket changes are Convex mutations, each behind a small hook: `TicketDetail` ca
 `replies.create` (`useCreateReply`), which inserts the reply and sets the ticket's status to done
 and `completedAt`, and `tickets.createIssue` (`useCreateIssue`), which sets `githubIssueCreated`
 and moves an unfinished ticket to in progress. Both show their success notice only after the
-mutation resolves, and a failure notice if it throws. A reply needs the replying admin's id, which
-`Inbox` gets from `useCurrentAdmin` (`adminUsers.getCurrent`), the logged-in admin. The key numbers are not stored anywhere: `Inbox` counts them on
+mutation resolves, and a failure notice if it throws. All three only touch the logged-in admin's
+own tickets: they go through `getAdminTicket` (`convex/lib/adminTicket.ts`), which finds the admin
+with `getCurrentAdmin` and checks that the ticket's platform is in the admin's workspace, and
+throws "Unknown ticket" otherwise (also when nobody is logged in). `replies.create` takes no admin
+id from the browser: it records the logged-in admin as the reply's author. The key numbers are not stored anywhere: `Inbox` counts them on
 every render with the pure `getKeyNumbers` (`lib/tickets/key-numbers.ts`) from all tickets, the
 categories and the current time (`useNow`), never from the filtered list, so search and filters
 do not change them; "done in the last 30 days" uses the `completedAt` that `replies.create` sets.
@@ -968,10 +970,9 @@ Unclear in the code:
 
 - There is no way to invite someone from the app yet: an admin user (with `email`) is added in
   the Convex dashboard or by the seed, and no invite email is sent.
-- The ticket and reply mutations (`tickets.markRead`, `tickets.createIssue`, `replies.create`) do
-  not check the login: they act on any ticket id they are given, and `replies.create` takes the
-  replying admin's id from the browser. The queries and the category mutations do go through
-  `getCurrentAdmin`.
+- `tickets.create` (for the future feedback widget) does not check a login, as the widget's
+  senders are not admins; it only checks that the sender and the platform are in the same
+  workspace.
 - `categoriesReducer` in `lib/categories/state.ts` is no longer used by the app, only by its
   tests. The old hand-written `Ticket` type in `lib/types.ts` is only used by `StatusBadge`, for
   the type of a status.

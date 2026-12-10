@@ -12,7 +12,6 @@ import { useNow } from "@/lib/inbox/use-now";
 import { getKeyNumbers } from "@/lib/tickets/key-numbers";
 import { useCreateIssue } from "@/lib/tickets/useCreateIssue";
 import { useCreateReply } from "@/lib/replies/useCreateReply";
-import { useCurrentAdmin } from "@/lib/admin-users/useCurrentAdmin";
 import { useTickets } from "@/lib/tickets/use-tickets";
 import type { Platform } from "@/lib/types";
 import { KeyNumbers } from "./KeyNumbers/KeyNumbers";
@@ -35,7 +34,6 @@ type InboxProps = {
 export function Inbox({ platformId }: InboxProps) {
   const allTickets = useTickets();
   const sendReply = useCreateReply();
-  const admin = useCurrentAdmin();
   const createIssue = useCreateIssue();
   const categories = useCategories() ?? [];
   const platforms = usePlatforms() ?? [];
@@ -70,10 +68,10 @@ export function Inbox({ platformId }: InboxProps) {
   async function handleSendReply() {
     const text = view.replyDraft.trim();
     
-    if (!selected || !admin || selected.replies.length > 0 || text === "") return;
+    if (!selected || selected.replies.length > 0 || text === "") return;
 
     try {
-      await sendReply({ticketId: selected._id, text, adminUserId: admin._id});
+      await sendReply({ticketId: selected._id, text}); // Convex adds the logged-in admin
       dispatch({ type: "showNotice", notice: "reply-sent" });
     } catch {
       dispatch({ type: "showNotice", notice: "reply-failed" });
