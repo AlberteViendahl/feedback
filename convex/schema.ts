@@ -78,6 +78,9 @@ export default defineSchema({
         name: v.string(),
     }),
 
+    // Login identities for Convex Auth. Empty on purpose: the email lives in the auth email component.
+    users: defineTable({}),
+
     adminUsers: defineTable({
         // Convex handles _id automatically,
         // Convex handles _creationtime automatically,
