@@ -20,4 +20,5 @@ export const { sendEmailMagicLink, signInWithEmailMagicLink } = setupEmailMagicL
   url: `${SITE_URL}/sign-in-with-link`, 
 }).attachUserCallbacks({
   createUser: internal.users.createUser,
+  onSignIn: internal.users.onSignIn,
 });

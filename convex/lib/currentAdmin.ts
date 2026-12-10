@@ -1,8 +1,13 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import type { QueryCtx } from "../_generated/server";
 
-// The admin who is using the app, or null. Temporary: the first admin user until login exists.
-// Every function that needs the current admin calls this, so only this function changes then,
-// to find the admin with ctx.auth.
+// The logged-in admin, or null when nobody is logged in. Every function that needs the current
+// admin calls this. users.onSignIn links an admin user to their login on the first sign-in.
 export async function getCurrentAdmin(ctx: QueryCtx) {
-    return await ctx.db.query("adminUsers").first();
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return null;
+    return await ctx.db
+        .query("adminUsers")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .unique();
 }

@@ -30,7 +30,8 @@ function errorMessage(state: Extract<SignInState, { status: "error" }>) {
     case "INCORRECT_CODE":
       return "Linket er udløbet eller allerede brugt.";
     default:
-      return "Du kunne ikke logges ind.";
+      // Also when the address has not been invited (users.onSignIn refuses it).
+      return "Du kunne ikke logges ind. Brug den e-mail, du er inviteret med.";
   }
 }
 

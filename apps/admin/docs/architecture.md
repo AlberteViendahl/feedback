@@ -630,7 +630,7 @@ flowchart TD
 
   Database -- "is the login valid?" --> Login
   LoginPage -. "email: send me a link" .-> Database
-  LinkPage -. "code from the link: log me in" .-> Database
+  LinkPage -. "code from the link: log me in, if invited" .-> Database
   Database -- "user's name" --> Frame
   Database -- "platform names" --> Menu
   Database -- "platform names" --> Inbox
@@ -659,7 +659,9 @@ yet. So do the categories: a category added in settings shows up in the inbox's 
 straight away. The workspace and the user come from the database as well. Before each page, the
 login check asks the database whether the visitor's login is still valid. To log in, the login
 page sends the email to the database, which emails a link; the page the link opens sends its code
-back, and the database logs the visitor in.
+back, and the database logs the visitor in, but only if an admin user with that email exists: the
+owners invite someone by adding an admin user with their email. Each admin then sees only their
+own workspace.
 
 <details>
 <summary>Level 2</summary>
@@ -783,7 +785,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent<br/>convex/auth.ts: isAuthenticated, refreshSession, signOut,<br/>sendEmailMagicLink, signInWithEmailMagicLink"}}:::convex
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent<br/>convex/auth.ts: isAuthenticated, refreshSession, signOut,<br/>sendEmailMagicLink, signInWithEmailMagicLink<br/>convex/users.ts: createUser, onSignIn (invite check)<br/>convex/lib/currentAdmin.ts: getCurrentAdmin (the logged-in admin)"}}:::convex
   Proxy["proxy.ts<br/>convexAuthNextjsProxy (lib/convexAuth.tsx)"]:::server
   SignIn["/auth/signin<br/>auth.convexProxyHandler (lib/serverAuth.ts)"]:::server
   Refresh["/auth/refresh<br/>auth.refreshHandler"]:::server
@@ -793,7 +795,7 @@ flowchart TD
 
   Cookies -- "read" --> Proxy
   Convex -- "auth.isAuthenticated, auth.refreshSession<br/>valid? renew a token about to expire" --> Proxy
-  SignIn -. "auth.signInWithEmailMagicLink (the only allowed sign-in)<br/>then sets the cookies" .-> Convex
+  SignIn -. "auth.signInWithEmailMagicLink (the only allowed sign-in)<br/>users.onSignIn refuses an address with no admin user<br/>then sets the cookies" .-> Convex
   Refresh -. "auth.refreshSession, then updates the cookies" .-> Convex
   SignOut -. "auth.signOut, then clears the cookies" .-> Convex
   Cookies -- "access token" --> Provider
@@ -891,8 +893,20 @@ refresh token, through the three routes in `app/auth/`, which `lib/serverAuth.ts
 `/auth/signout` clears them. `proxy.ts` reads the cookies before each page, asks Convex whether
 the login is valid and renews a token that is about to expire. `ConvexAuthNextjsServerProvider`
 hands the access token to the browser's Convex client, which sends it with every query and
-mutation; the cookies are marked `Secure` only in production builds. The functions in `convex/`
-do not read the login yet (see "Unclear in the code").
+mutation; the cookies are marked `Secure` only in production builds.
+
+Only invited addresses can log in. An invite is an `adminUsers` row with the person's `email`
+(lowercase), created by the owners; the login itself is a row in `users`, the table Convex Auth
+owns. On the first sign-in, Convex Auth calls `users.createUser`, which inserts an empty `users`
+row, and then, on every sign-in, `users.onSignIn`. That one looks up the login's email
+(`components.authEmail.verifiedEmails.getPrimaryEmail`, as Convex Auth keeps the email in its
+component, not in `users`), finds the admin user with it (index `by_email`) and, the first time,
+stores the login's id as its `userId`. With no admin user for the address it throws a
+`ConvexError`, which refuses the sign-in and undoes the new `users` row, so `SignInWithLink` shows
+its error. From then on `getCurrentAdmin` (`convex/lib/currentAdmin.ts`) finds the logged-in admin:
+`getAuthUserId` gives the login's id and the index `by_userId` the admin user. Every query that is
+scoped to "the current admin's workspace" goes through it, so each admin sees only their own
+workspace, and a visitor who is not logged in gets nothing.
 
 Logging in takes two pages. On `/login`, `LoginForm` calls `auth.sendEmailMagicLink` through
 `useSendEmailMagicLink`; Convex emails a link to `/sign-in-with-link?code=…` and answers with a
@@ -910,8 +924,7 @@ Ticket changes are Convex mutations, each behind a small hook: `TicketDetail` ca
 and `completedAt`, and `tickets.createIssue` (`useCreateIssue`), which sets `githubIssueCreated`
 and moves an unfinished ticket to in progress. Both show their success notice only after the
 mutation resolves, and a failure notice if it throws. A reply needs the replying admin's id, which
-`Inbox` gets from `useCurrentAdmin` (`adminUsers.getCurrent`); until there is a login, that query
-returns the first admin user. The key numbers are not stored anywhere: `Inbox` counts them on
+`Inbox` gets from `useCurrentAdmin` (`adminUsers.getCurrent`), the logged-in admin. The key numbers are not stored anywhere: `Inbox` counts them on
 every render with the pure `getKeyNumbers` (`lib/tickets/key-numbers.ts`) from all tickets, the
 categories and the current time (`useNow`), never from the filtered list, so search and filters
 do not change them; "done in the last 30 days" uses the `completedAt` that `replies.create` sets.
@@ -939,8 +952,8 @@ Platforms come from Convex through `usePlatforms` (`lib/platforms/use-platforms.
 `useQuery(api.platforms.getAll)`; nothing changes them yet, so there are no platform mutations.
 `platforms.getAll` returns only the current admin's workspace's platforms (the `by_workspaceId`
 index), sorted by `sortOrder`. Who the current admin is is decided in one place,
-`getCurrentAdmin` (`convex/lib/currentAdmin.ts`), which `adminUsers.getCurrent` uses too; until
-there is a login it returns the first admin user. A ticket's `platformId` is a platform `_id`.
+`getCurrentAdmin` (`convex/lib/currentAdmin.ts`), which `adminUsers.getCurrent` uses too; it
+returns the logged-in admin (see the login paragraphs above). A ticket's `platformId` is a platform `_id`.
 `SideMenu` (and `SideMenuAtCurrentUrl`, to find the highlighted item) lists the platforms, links
 them by `slug` and counts new tickets per platform `_id`; `Inbox` passes the platforms to
 `TicketList`/`TicketRow` and `TicketDetail`/`ContextTable` (the name) and to the search, which
@@ -953,9 +966,12 @@ filter counts, the key numbers, search and the open ticket all cover that platfo
 
 Unclear in the code:
 
-- The login is not finished: anyone with an email address can log in (there is no invite check
-  yet), and `getCurrentAdmin` does not read the login, so "the current admin" is still the first
-  admin user and every logged-in visitor sees that admin's workspace.
+- There is no way to invite someone from the app yet: an admin user (with `email`) is added in
+  the Convex dashboard or by the seed, and no invite email is sent.
+- The ticket and reply mutations (`tickets.markRead`, `tickets.createIssue`, `replies.create`) do
+  not check the login: they act on any ticket id they are given, and `replies.create` takes the
+  replying admin's id from the browser. The queries and the category mutations do go through
+  `getCurrentAdmin`.
 - `categoriesReducer` in `lib/categories/state.ts` is no longer used by the app, only by its
   tests. The old hand-written `Ticket` type in `lib/types.ts` is only used by `StatusBadge`, for
   the type of a status.
