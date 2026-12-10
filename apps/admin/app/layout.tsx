@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
-import { ConvexClientProvider } from "@/components/ConvexClientProvider/ConvexClientProvider";
+import { Suspense } from "react";
+import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,7 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+        {/* The provider reads the login cookies, so with Cache Components it must render
+            inside Suspense. It also creates the Convex client that every page's hooks use. */}
+        <Suspense>
+          <ConvexAuthNextjsServerProvider>{children}</ConvexAuthNextjsServerProvider>
+        </Suspense>
       </body>
     </html>
   );
