@@ -9,6 +9,7 @@
  */
 
 import type * as adminUsers from "../adminUsers.js";
+import type * as auth from "../auth.js";
 import type * as categories from "../categories.js";
 import type * as lib_currentAdmin from "../lib/currentAdmin.js";
 import type * as platforms from "../platforms.js";
@@ -25,6 +26,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   adminUsers: typeof adminUsers;
+  auth: typeof auth;
   categories: typeof categories;
   "lib/currentAdmin": typeof lib_currentAdmin;
   platforms: typeof platforms;
@@ -60,4 +62,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+};
