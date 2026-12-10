@@ -59,8 +59,12 @@ flowchart TD
   Out["Logged-out page"]:::page
   Missing["Page not found"]:::page
   Check["Login check before every page"]:::server
+  LoginPage["Login page"]:::page
+  LinkPage["Page the email link opens"]:::page
 
   Check -- "logged in, or a page that needs no login" --> Base
+  Base --> LoginPage
+  Base --> LinkPage
   Base --> Admin
   Base --> Out
   Base --> Missing
@@ -81,8 +85,8 @@ flowchart TD
 Every page sits in one base frame; the inbox, the settings page and the platform pages (each an
 inbox with only that platform's feedback) also get the admin menu, while the logged-out page does not. There is one page-not-found page: it shows the menu for an unknown
 platform, and no menu for any other unknown address. Before any page, a login check runs: someone
-who is not logged in is sent to the login page, except on the logged-out page. The login page is
-not built yet.
+who is not logged in is sent to the login page, where they ask for a sign-in link by email; the
+link opens a page that logs them in and sends them on to the inbox.
 
 <details>
 <summary>Level 2</summary>
@@ -99,7 +103,12 @@ flowchart TD
   Proxy["proxy.ts<br/>login check"]:::server
   AuthRoutes["Login routes<br/>/auth/signin, /auth/refresh, /auth/signout"]:::server
 
+  LoginPage["Log ind<br/>/login"]:::page
+  LinkPage["Sign-in link<br/>/sign-in-with-link"]:::page
+
   Proxy --> Root
+  Root --> LoginPage
+  Root --> LinkPage
   Root --> Admin
   Root --> LoggedOut
   Root --> NotFound
@@ -145,8 +154,17 @@ flowchart TD
   AuthRoutes["/auth/signin, /auth/refresh, /auth/signout"]:::server
 
   Convex -- "auth: isAuthenticated" --> Proxy
+  LoginPage["/login"]:::page
+  LoginForm["LoginForm"]:::component
+  LinkPage["/sign-in-with-link"]:::page
+  SignInWithLink["SignInWithLink"]:::component
+
   Proxy -- "logged in, or a public page" --> Root
   AuthRoutes -. "auth: sign in, refresh, sign out" .-> Convex
+  Root --> LoginPage --> LoginForm
+  Root --> LinkPage --> SignInWithLink
+  LoginForm -. "auth: send a link" .-> Convex
+  SignInWithLink -. "the code from the link" .-> AuthRoutes
   Root --> Admin
   Root --> LoggedOut
   Root --> NotFound
@@ -190,7 +208,8 @@ flowchart TD
 flowchart TD
   Root["RootLayout<br/>app/layout.tsx"]:::layout
   Proxy["proxy.ts (next to app/)<br/>runs before every request except /auth,<br/>Next.js files and /icons"]:::server
-  Login["/login<br/>not built yet"]:::page
+  Login["/login<br/>app/login/page.tsx"]:::page
+  LinkPage["/sign-in-with-link<br/>app/sign-in-with-link/page.tsx<br/>code read inside Suspense"]:::page
   SignIn["POST /auth/signin<br/>app/auth/signin/route.ts"]:::server
   Refresh["POST /auth/refresh<br/>app/auth/refresh/route.ts"]:::server
   SignOut["POST /auth/signout<br/>app/auth/signout/route.ts"]:::server
@@ -198,6 +217,9 @@ flowchart TD
   Proxy -- "logged in, or /login, /sign-in-with-link, /logged-out" --> Root
   Proxy -. "logged out: redirect" .-> Login
   Proxy -. "logged in on /login: redirect to /" .-> Root
+  Root --> Login
+  Root --> LinkPage
+  LinkPage -. "logged in: router.replace('/')" .-> Root
   SignIn ~~~ Refresh ~~~ SignOut
 
   Admin["AdminLayout<br/>app/(admin)/layout.tsx<br/>route group: adds no URL segment"]:::layout
@@ -239,8 +261,11 @@ whether the request's login cookie is valid (`isAuthenticated`, renewing the tok
 about to expire) and sends a logged-out visitor to `/login`; only `/login`, `/sign-in-with-link`
 (where the emailed sign-in link lands) and `/logged-out` are open without a login, and a logged-in
 visitor on `/login` is sent to `/`. Its `matcher` skips `/auth/...`, Next.js's own files and
-`/icons/`. `/login` and `/sign-in-with-link` are not built yet, so a logged-out visitor gets a 404
-for now. The three login routes in `app/auth/` are route handlers, not pages: each is one line that
+`/icons/`. `/login` and `/sign-in-with-link` sit directly under `RootLayout`, without the menu,
+like `/logged-out`; none of the three has a Figma design, so they use existing classes only.
+`/sign-in-with-link` reads the `code` from the URL, which Cache Components only allows inside
+`<Suspense>`, so the page renders its client component there with "Logger ind…" as the fallback.
+The three login routes in `app/auth/` are route handlers, not pages: each is one line that
 mounts a handler from `lib/serverAuth.ts` (see section 3, Level 4).
 `/platforms/[platform]` shows the inbox with only that platform's feedback: the page has no `generateStaticParams`, because the platforms come from Convex and are not known at build time, so it reads the slug inside `<Suspense>` (as Cache Components requires for runtime params) and hands it to the client component `PlatformInbox`, which looks the platform up and renders `Inbox` with its `platformId`. As that lookup runs in the browser, an unknown platform shows the not-found page but answers with status 200, not 404. `/settings` shows the Categories card
 (spec 006).
@@ -262,7 +287,13 @@ flowchart TD
   Parts["List of feedback and the open feedback"]:::component
   Settings["Settings"]:::page
   Categories["Category list and the add dialog"]:::component
+  Login["Login page"]:::page
+  LoginForm["Email form, then 'check your inbox'"]:::component
+  LinkPage["Page the email link opens"]:::page
+  SignIn["'Logging in…' or what went wrong"]:::component
 
+  Convex --> Login --> LoginForm
+  Convex --> LinkPage --> SignIn
   Convex --> Frame
   Frame --> TopBar
   Frame --> Menu
@@ -283,7 +314,8 @@ flowchart TD
 
 Every page sits inside the login and the connection to the Convex backend. The admin frame puts a menu (and a top bar on small screens) around the page. The inbox shows a
 row of key numbers above a list of feedback next to the one that is open; the settings page shows
-the categories, each with an on/off switch, and a dialog to add one.
+the categories, each with an on/off switch, and a dialog to add one. The login page and the page
+the email link opens sit outside the admin frame, without a menu.
 
 <details>
 <summary>Level 2</summary>
@@ -306,7 +338,14 @@ flowchart TD
   CategoryRow["CategoryRow"]:::component
   AddCategoryModal["AddCategoryModal"]:::component
 
+  LoginPage["Login page<br/>/login"]:::page
+  LoginForm["LoginForm"]:::component
+  LinkPage["Sign-in link page<br/>/sign-in-with-link"]:::page
+  SignInWithLink["SignInWithLink"]:::component
+
   Root --> Provider --> AdminLayout
+  Provider --> LoginPage --> LoginForm
+  Provider --> LinkPage --> SignInWithLink
   AdminLayout --> AppShell
   AppShell --> TopBar
   AppShell --> SideMenu
@@ -364,6 +403,14 @@ flowchart TD
   Provider["ConvexAuthNextjsServerProvider"]:::component
   Root -- "props: children" --> Provider
   Provider -- "props: children" --> AdminLayout
+  LoginPage["/login"]:::page
+  LoginForm["LoginForm"]:::component
+  LinkPage["/sign-in-with-link"]:::page
+  SignInWithLink["SignInWithLink"]:::component
+  Provider -- "props: children" --> LoginPage --> LoginForm
+  Provider -- "props: children" --> LinkPage --> SignInWithLink
+  LoginForm -. "auth: useSendEmailMagicLink" .-> Convex
+  SignInWithLink -. "auth: useSignInWithEmailMagicLink" .-> Convex
   AdminLayout -- "props: menu, children" --> AppShell
   Convex -- "convex: useCurrentAdmin" --> AppShell
   Convex -- "convex: useCurrentWorkspace, useCurrentAdmin" --> SideMenu
@@ -506,6 +553,17 @@ flowchart TD
 
   subgraph NoMenu["Outside (admin): RootLayout and the auth provider only"]
     LoggedOut["/logged-out"]:::page
+    Login["/login<br/>app/login/page.tsx"]:::page
+    LoginForm["LoginForm<br/>client component: form, then 'Tjek din indbakke'"]:::component
+    LinkPage["/sign-in-with-link<br/>app/sign-in-with-link/page.tsx"]:::page
+    LinkSuspense["Suspense<br/>(React), fallback LoggingIn"]:::component
+    SignInWithLink["SignInWithLink<br/>client component, reads ?code="]:::component
+    CompleteSignIn["CompleteSignIn<br/>(in SignInWithLink.tsx)"]:::component
+    LinkStates["LoggingIn or LinkError<br/>(in SignInWithLink.tsx)"]:::component
+
+    Login --> LoginForm
+    LinkPage --> LinkSuspense --> SignInWithLink --> CompleteSignIn --> LinkStates
+    SignInWithLink -. "no code" .-> LinkStates
   end
 
   NotFound["not-found<br/>with or without the menu"]:::page
@@ -545,6 +603,12 @@ The platform's name is an `sr-only` heading (the highlighted menu item and the t
 show it, and the search bar stays at the top) and the tab title (rendering `<title>` itself, as
 `generateMetadata` runs on the server and cannot use the hook). The not-found page renders only HTML and `next/link`; it renders inside `AppShell` for an unknown
 platform and under `RootLayout` alone for any other unknown URL (see section 1, Level 4).
+`/login` renders `LoginForm` (`components/login/LoginForm/LoginForm.tsx`), which shows the email
+form and, once the link is sent, a "Tjek din indbakke" card in its place; both use the
+`card message-card` look of `/logged-out`. `/sign-in-with-link` renders `SignInWithLink`
+(`components/login/SignInWithLink/SignInWithLink.tsx`) inside `<Suspense>`: it reads the `code`
+from the URL and hands it to `CompleteSignIn`, which shows `LoggingIn` while it logs in and
+`LinkError` (with a link back to `/login`) if it fails; without a code it shows `LinkError` at once.
 
 </details>
 
@@ -561,8 +625,12 @@ flowchart TD
   KeyNums["Key numbers"]:::component
   Settings["Settings"]:::component
   Login["Login check"]:::server
+  LoginPage["Login page"]:::component
+  LinkPage["Link page"]:::component
 
   Database -- "is the login valid?" --> Login
+  LoginPage -. "email: send me a link" .-> Database
+  LinkPage -. "code from the link: log me in" .-> Database
   Database -- "user's name" --> Frame
   Database -- "platform names" --> Menu
   Database -- "platform names" --> Inbox
@@ -589,7 +657,9 @@ changes a feedback, the menu's count of new feedback and the inbox's key numbers
 The platforms come from the database too, read by the menu and the inbox; nothing changes them
 yet. So do the categories: a category added in settings shows up in the inbox's category filter
 straight away. The workspace and the user come from the database as well. Before each page, the
-login check asks the database whether the visitor's login is still valid.
+login check asks the database whether the visitor's login is still valid. To log in, the login
+page sends the email to the database, which emails a link; the page the link opens sends its code
+back, and the database logs the visitor in.
 
 <details>
 <summary>Level 2</summary>
@@ -611,6 +681,10 @@ flowchart TD
   Convex -- "auth" --> Proxy
   AuthRoutes -. "auth" .-> Convex
   Provider -. "login token" .-> Convex
+  LoginForm["LoginForm"]:::component
+  SignInWithLink["SignInWithLink"]:::component
+  LoginForm -. "convex" .-> Convex
+  SignInWithLink -. "auth" .-> AuthRoutes
   AdminLayout -- "props" --> AppShell
   Convex -- "convex" --> AppShell
   Convex -- "convex" --> SideMenu
@@ -663,6 +737,10 @@ flowchart TD
   Convex -- "auth: isAuthenticated, refreshSession" --> Proxy
   AuthRoutes -. "auth: signInWithEmailMagicLink, refreshSession, signOut" .-> Convex
   Provider -. "login token with every call" .-> Convex
+  LoginForm["LoginForm<br/>email, sent, error: useState"]:::component
+  SignInWithLink["SignInWithLink"]:::component
+  LoginForm -. "auth: useSendEmailMagicLink → sendEmailMagicLink" .-> Convex
+  SignInWithLink -. "auth: useSignInWithEmailMagicLink" .-> AuthRoutes
   AdminLayout -- "props: menu, children" --> AppShell
   Convex -- "convex: useCurrentAdmin" --> AppShell
   AppShell -- "props: userName" --> TopBar
@@ -720,6 +798,13 @@ flowchart TD
   SignOut -. "auth.signOut, then clears the cookies" .-> Convex
   Cookies -- "access token" --> Provider
   Provider -. "access token with every query and mutation" .-> Convex
+  LoginForm["LoginForm<br/>email, sentTo, error: useState"]:::component
+  SignInWithLink["SignInWithLink<br/>code from useSearchParams"]:::component
+  Secret[("browser secret<br/>localStorage")]
+  LoginForm -. "useSendEmailMagicLink → auth.sendEmailMagicLink({ email })<br/>emails the link through Resend" .-> Convex
+  LoginForm -. "browser secret from the answer" .-> Secret
+  Secret -- "browser secret" --> SignInWithLink
+  SignInWithLink -. "useSignInWithEmailMagicLink: code + browser secret" .-> SignIn
   PlatformInbox["PlatformInbox<br/>on /platforms/[platform]"]:::component
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
@@ -809,6 +894,16 @@ hands the access token to the browser's Convex client, which sends it with every
 mutation; the cookies are marked `Secure` only in production builds. The functions in `convex/`
 do not read the login yet (see "Unclear in the code").
 
+Logging in takes two pages. On `/login`, `LoginForm` calls `auth.sendEmailMagicLink` through
+`useSendEmailMagicLink`; Convex emails a link to `/sign-in-with-link?code=…` and answers with a
+browser secret, which the hook keeps in `localStorage`. The answer is the same whether or not an
+account exists; only a malformed address and too many requests give an error. The link works once,
+for 10 minutes, and only in the browser that asked for it, since it needs that secret too. On
+`/sign-in-with-link`, `SignInWithLink` passes the code to `useSignInWithEmailMagicLink`, which
+sends code and secret to `/auth/signin`; on success the cookies are set and the page moves on to
+`/` with `router.replace`. Its state (loading, complete, error) comes from the hook, and the
+form's email, sent address and error message are `useState` in `LoginForm`.
+
 Ticket changes are Convex mutations, each behind a small hook: `TicketDetail` calls
 `tickets.markRead` (`useMarkRead`) when an unread ticket is opened; `Inbox` calls
 `replies.create` (`useCreateReply`), which inserts the reply and sets the ticket's status to done
@@ -858,9 +953,9 @@ filter counts, the key numbers, search and the open ticket all cover that platfo
 
 Unclear in the code:
 
-- The login is only half built: logged-out visitors are sent to `/login`, which does not exist
-  yet, and `getCurrentAdmin` does not read the login yet, so "the current admin" is still the
-  first admin user and every logged-in visitor sees that admin's workspace.
+- The login is not finished: anyone with an email address can log in (there is no invite check
+  yet), and `getCurrentAdmin` does not read the login, so "the current admin" is still the first
+  admin user and every logged-in visitor sees that admin's workspace.
 - `categoriesReducer` in `lib/categories/state.ts` is no longer used by the app, only by its
   tests. The old hand-written `Ticket` type in `lib/types.ts` is only used by `StatusBadge`, for
   the type of a status.
