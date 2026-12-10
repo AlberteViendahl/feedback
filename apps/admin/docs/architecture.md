@@ -21,6 +21,7 @@ The same colours are used in every diagram, at every level.
 | Zustand store | orange            | A Zustand store in `lib/` (none at the moment)                     |
 | Mock data     | grey, dashed edge | A mock-data module in `lib/` that stands in for Convex (none left)  |
 | Convex        | teal, hexagon     | The Convex backend: queries and mutations in `convex/`             |
+| Server code   | yellow            | `proxy.ts` and the login routes in `app/auth/`: no page, they run on the Next.js server |
 
 ```mermaid
 flowchart LR
@@ -30,6 +31,7 @@ flowchart LR
   S[(Zustand store)]:::store
   M[/Mock data/]:::mock
   X{{Convex backend}}:::convex
+  R[Server code]:::server
 
   classDef page fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A
   classDef layout fill:#EDE9FE,stroke:#6D28D9,color:#4C1D95
@@ -37,6 +39,7 @@ flowchart LR
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 In the data-flow diagrams, solid arrows carry data down to where it is shown; dashed arrows carry
@@ -55,7 +58,9 @@ flowchart TD
   PlatformPages["One inbox per platform"]:::page
   Out["Logged-out page"]:::page
   Missing["Page not found"]:::page
+  Check["Login check before every page"]:::server
 
+  Check -- "logged in, or a page that needs no login" --> Base
   Base --> Admin
   Base --> Out
   Base --> Missing
@@ -70,11 +75,14 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 Every page sits in one base frame; the inbox, the settings page and the platform pages (each an
 inbox with only that platform's feedback) also get the admin menu, while the logged-out page does not. There is one page-not-found page: it shows the menu for an unknown
-platform, and no menu for any other unknown address.
+platform, and no menu for any other unknown address. Before any page, a login check runs: someone
+who is not logged in is sent to the login page, except on the logged-out page. The login page is
+not built yet.
 
 <details>
 <summary>Level 2</summary>
@@ -88,7 +96,10 @@ flowchart TD
   Settings["Settings<br/>/settings<br/>categories"]:::page
   LoggedOut["Logged out<br/>/logged-out"]:::page
   NotFound["Not found<br/>menu only for an unknown platform"]:::page
+  Proxy["proxy.ts<br/>login check"]:::server
+  AuthRoutes["Login routes<br/>/auth/signin, /auth/refresh, /auth/signout"]:::server
 
+  Proxy --> Root
   Root --> Admin
   Root --> LoggedOut
   Root --> NotFound
@@ -103,6 +114,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 </details>
@@ -129,6 +141,12 @@ flowchart TD
   LoggedOut["/logged-out"]:::page
   NotFound["not-found"]:::page
 
+  Proxy["proxy.ts"]:::server
+  AuthRoutes["/auth/signin, /auth/refresh, /auth/signout"]:::server
+
+  Convex -- "auth: isAuthenticated" --> Proxy
+  Proxy -- "logged in, or a public page" --> Root
+  AuthRoutes -. "auth: sign in, refresh, sign out" .-> Convex
   Root --> Admin
   Root --> LoggedOut
   Root --> NotFound
@@ -160,6 +178,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 </details>
@@ -170,6 +189,16 @@ flowchart TD
 ```mermaid
 flowchart TD
   Root["RootLayout<br/>app/layout.tsx"]:::layout
+  Proxy["proxy.ts (next to app/)<br/>runs before every request except /auth,<br/>Next.js files and /icons"]:::server
+  Login["/login<br/>not built yet"]:::page
+  SignIn["POST /auth/signin<br/>app/auth/signin/route.ts"]:::server
+  Refresh["POST /auth/refresh<br/>app/auth/refresh/route.ts"]:::server
+  SignOut["POST /auth/signout<br/>app/auth/signout/route.ts"]:::server
+
+  Proxy -- "logged in, or /login, /sign-in-with-link, /logged-out" --> Root
+  Proxy -. "logged out: redirect" .-> Login
+  Proxy -. "logged in on /login: redirect to /" .-> Root
+  SignIn ~~~ Refresh ~~~ SignOut
 
   Admin["AdminLayout<br/>app/(admin)/layout.tsx<br/>route group: adds no URL segment"]:::layout
   LoggedOut["/logged-out<br/>app/logged-out/page.tsx"]:::page
@@ -193,6 +222,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 The `(admin)` route group decides whether a page gets the side menu: everything inside it is
@@ -204,6 +234,14 @@ Next.js also puts it as the not-found boundary inside `AdminLayout`, so `notFoun
 `/platforms/[platform]` (from `PlatformInbox`, for a slug that is not one of the current admin's platforms) renders it inside the
 admin frame, with the menu. This comes from Next.js, not from our code: the server HTML for
 `/platforms/foo` leaves the menu out, but the page the browser renders has it.
+`proxy.ts` runs before every page request (Next.js only finds it next to `app/`). It asks Convex
+whether the request's login cookie is valid (`isAuthenticated`, renewing the token first if it is
+about to expire) and sends a logged-out visitor to `/login`; only `/login`, `/sign-in-with-link`
+(where the emailed sign-in link lands) and `/logged-out` are open without a login, and a logged-in
+visitor on `/login` is sent to `/`. Its `matcher` skips `/auth/...`, Next.js's own files and
+`/icons/`. `/login` and `/sign-in-with-link` are not built yet, so a logged-out visitor gets a 404
+for now. The three login routes in `app/auth/` are route handlers, not pages: each is one line that
+mounts a handler from `lib/serverAuth.ts` (see section 3, Level 4).
 `/platforms/[platform]` shows the inbox with only that platform's feedback: the page has no `generateStaticParams`, because the platforms come from Convex and are not known at build time, so it reads the slug inside `<Suspense>` (as Cache Components requires for runtime params) and hands it to the client component `PlatformInbox`, which looks the platform up and renders `Inbox` with its `platformId`. As that lookup runs in the browser, an unknown platform shows the not-found page but answers with status 200, not 404. `/settings` shows the Categories card
 (spec 006).
 
@@ -215,7 +253,7 @@ admin frame, with the menu. This comes from Next.js, not from our code: the serv
 
 ```mermaid
 flowchart TD
-  Convex["Connection to the backend"]:::component
+  Convex["Login and connection to the backend"]:::component
   Frame["Admin frame"]:::layout
   Menu["Menu"]:::component
   TopBar["Top bar on small screens"]:::component
@@ -240,9 +278,10 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
-Every page sits inside the connection to the Convex backend. The admin frame puts a menu (and a top bar on small screens) around the page. The inbox shows a
+Every page sits inside the login and the connection to the Convex backend. The admin frame puts a menu (and a top bar on small screens) around the page. The inbox shows a
 row of key numbers above a list of feedback next to the one that is open; the settings page shows
 the categories, each with an on/off switch, and a dialog to add one.
 
@@ -252,7 +291,7 @@ the categories, each with an on/off switch, and a dialog to add one.
 ```mermaid
 flowchart TD
   Root["RootLayout"]:::layout
-  Provider["ConvexClientProvider"]:::component
+  Provider["ConvexAuthNextjsServerProvider"]:::component
   AdminLayout["AdminLayout"]:::layout
   AppShell["AppShell"]:::component
   TopBar["TopBar"]:::component
@@ -287,6 +326,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 </details>
@@ -321,7 +361,7 @@ flowchart TD
   AddCategoryModal["AddCategoryModal"]:::component
 
   Root["RootLayout"]:::layout
-  Provider["ConvexClientProvider"]:::component
+  Provider["ConvexAuthNextjsServerProvider"]:::component
   Root -- "props: children" --> Provider
   Provider -- "props: children" --> AdminLayout
   AdminLayout -- "props: menu, children" --> AppShell
@@ -360,6 +400,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 </details>
@@ -382,8 +423,9 @@ and `BugIcon` in its cards' colours, `TicketDetail` renders `BugIcon`, `TicketRo
 ```mermaid
 flowchart TD
   Root["RootLayout<br/>app/layout.tsx"]:::layout
-  Provider["ConvexClientProvider<br/>client component, wraps every page"]:::component
-  Root --> Provider
+  RootSuspense["Suspense<br/>(React)"]:::component
+  Provider["ConvexAuthNextjsServerProvider<br/>lib/convexAuth.tsx, wraps every page"]:::component
+  Root --> RootSuspense --> Provider
   Provider --> AdminLayout
   Provider --> NoMenu
   Provider --> NotFound
@@ -462,7 +504,7 @@ flowchart TD
     Platform --> PlatformSuspense --> PlatformInbox --> PlatformPageInbox
   end
 
-  subgraph NoMenu["Outside (admin): RootLayout and ConvexClientProvider only"]
+  subgraph NoMenu["Outside (admin): RootLayout and the auth provider only"]
     LoggedOut["/logged-out"]:::page
   end
 
@@ -480,9 +522,10 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
-`RootLayout` wraps every page in `ConvexClientProvider`, a client component that creates one `ConvexReactClient` (a WebSocket to the Convex backend, URL from `NEXT_PUBLIC_CONVEX_URL`) and shares it through `ConvexProvider`, so any client component below can call Convex hooks. `SideMenu` and `Inbox` read the tickets
+`RootLayout` wraps every page in `ConvexAuthNextjsServerProvider` (from `lib/convexAuth.tsx`, set up with `setupConvexAuthNextjs` from Convex Auth) inside `<Suspense>`: it reads the login cookies, which Cache Components only allows inside a Suspense boundary. It is a server component that hands the login token to a client provider from Convex Auth, which creates one `ConvexReactClient` (a WebSocket to the Convex backend, URL from `NEXT_PUBLIC_CONVEX_URL`) that sends the token with every call, so any client component below can call Convex hooks as the logged-in user. `SideMenu` and `Inbox` read the tickets
 from Convex, and `Inbox` and `TicketDetail` change them through Convex mutations (see section 3).
 `SideMenu` renders itself up to three times: `AdminLayout` wraps it in `<Suspense>` because
 `usePathname` can suspend on unknown platform URLs, so the fallback is the same menu with nothing
@@ -517,7 +560,9 @@ flowchart TD
   Inbox["Inbox"]:::component
   KeyNums["Key numbers"]:::component
   Settings["Settings"]:::component
+  Login["Login check"]:::server
 
+  Database -- "is the login valid?" --> Login
   Database -- "user's name" --> Frame
   Database -- "platform names" --> Menu
   Database -- "platform names" --> Inbox
@@ -536,13 +581,15 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 All feedback lives in the database. The menu and the inbox both watch it, so when the inbox
 changes a feedback, the menu's count of new feedback and the inbox's key numbers update at once.
 The platforms come from the database too, read by the menu and the inbox; nothing changes them
 yet. So do the categories: a category added in settings shows up in the inbox's category filter
-straight away. The workspace and the user come from the database as well.
+straight away. The workspace and the user come from the database as well. Before each page, the
+login check asks the database whether the visitor's login is still valid.
 
 <details>
 <summary>Level 2</summary>
@@ -557,7 +604,13 @@ flowchart TD
   Inbox["Inbox"]:::component
   KeyNumbers["KeyNumbers"]:::component
   TicketDetail["TicketDetail"]:::component
+  Proxy["proxy.ts"]:::server
+  AuthRoutes["app/auth routes"]:::server
+  Provider["ConvexAuthNextjsServerProvider"]:::component
 
+  Convex -- "auth" --> Proxy
+  AuthRoutes -. "auth" .-> Convex
+  Provider -. "login token" .-> Convex
   AdminLayout -- "props" --> AppShell
   Convex -- "convex" --> AppShell
   Convex -- "convex" --> SideMenu
@@ -575,6 +628,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 </details>
@@ -602,6 +656,13 @@ flowchart TD
   TicketList["TicketList"]:::component
   TicketDetail["TicketDetail"]:::component
 
+  Proxy["proxy.ts"]:::server
+  AuthRoutes["/auth/signin, /auth/refresh, /auth/signout"]:::server
+  Provider["ConvexAuthNextjsServerProvider"]:::component
+
+  Convex -- "auth: isAuthenticated, refreshSession" --> Proxy
+  AuthRoutes -. "auth: signInWithEmailMagicLink, refreshSession, signOut" .-> Convex
+  Provider -. "login token with every call" .-> Convex
   AdminLayout -- "props: menu, children" --> AppShell
   Convex -- "convex: useCurrentAdmin" --> AppShell
   AppShell -- "props: userName" --> TopBar
@@ -634,6 +695,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 </details>
@@ -643,7 +705,21 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent"}}:::convex
+  Convex{{"Convex backend<br/>convex/tickets.ts: getAll (current workspace), markRead, createIssue<br/>convex/replies.ts: create<br/>convex/adminUsers.ts: getCurrent<br/>convex/platforms.ts: getAll<br/>convex/categories.ts: getAll, create, toggle<br/>convex/workspaces.ts: getCurrent<br/>convex/auth.ts: isAuthenticated, refreshSession, signOut,<br/>sendEmailMagicLink, signInWithEmailMagicLink"}}:::convex
+  Proxy["proxy.ts<br/>convexAuthNextjsProxy (lib/convexAuth.tsx)"]:::server
+  SignIn["/auth/signin<br/>auth.convexProxyHandler (lib/serverAuth.ts)"]:::server
+  Refresh["/auth/refresh<br/>auth.refreshHandler"]:::server
+  SignOut["/auth/signout<br/>auth.signOutHandler"]:::server
+  Provider["ConvexAuthNextjsServerProvider<br/>lib/convexAuth.tsx"]:::component
+  Cookies[("Login cookies<br/>access token, httpOnly refresh token")]
+
+  Cookies -- "read" --> Proxy
+  Convex -- "auth.isAuthenticated, auth.refreshSession<br/>valid? renew a token about to expire" --> Proxy
+  SignIn -. "auth.signInWithEmailMagicLink (the only allowed sign-in)<br/>then sets the cookies" .-> Convex
+  Refresh -. "auth.refreshSession, then updates the cookies" .-> Convex
+  SignOut -. "auth.signOut, then clears the cookies" .-> Convex
+  Cookies -- "access token" --> Provider
+  Provider -. "access token with every query and mutation" .-> Convex
   PlatformInbox["PlatformInbox<br/>on /platforms/[platform]"]:::component
   CategorySettings["CategorySettings"]:::component
   CategoryRow["CategoryRow"]:::component
@@ -705,6 +781,7 @@ flowchart TD
   classDef store fill:#FFEDD5,stroke:#C2410C,color:#7C2D12
   classDef mock fill:#F3F4F6,stroke:#4B5563,color:#1F2937,stroke-dasharray:4 3
   classDef convex fill:#CCFBF1,stroke:#0F766E,color:#134E4A
+  classDef server fill:#FEF9C3,stroke:#A16207,color:#713F12
 ```
 
 All data comes from the Convex database; no mock data is left. `AdminLayout` is a server
@@ -719,6 +796,18 @@ and replies joined in. Its type, `ConvexTicket` in `lib/types.ts`, is derived fr
 return type. `SideMenu` (unread counts) and `Inbox` both call `useTickets`; the Convex client
 shares one live subscription between them, so opening a ticket updates the menu count at once.
 While the tickets load, `Inbox` shows "Indlæser…" and `SideMenu` counts an empty list.
+
+Login uses Convex Auth with email sign-in links (magic links, sent through Resend; see
+`convex/auth.ts`). The login lives in two cookies: a short-lived access token and a refresh token
+that is `httpOnly`, so browser JavaScript cannot read it. Only the Next.js server touches the
+refresh token, through the three routes in `app/auth/`, which `lib/serverAuth.ts` sets up with
+`setupConvexAuthServer`: `/auth/signin` passes a sign-in to Convex (only
+`signInWithEmailMagicLink` is allowed) and sets the cookies, `/auth/refresh` renews them and
+`/auth/signout` clears them. `proxy.ts` reads the cookies before each page, asks Convex whether
+the login is valid and renews a token that is about to expire. `ConvexAuthNextjsServerProvider`
+hands the access token to the browser's Convex client, which sends it with every query and
+mutation; the cookies are marked `Secure` only in production builds. The functions in `convex/`
+do not read the login yet (see "Unclear in the code").
 
 Ticket changes are Convex mutations, each behind a small hook: `TicketDetail` calls
 `tickets.markRead` (`useMarkRead`) when an unread ticket is opened; `Inbox` calls
@@ -769,8 +858,9 @@ filter counts, the key numbers, search and the open ticket all cover that platfo
 
 Unclear in the code:
 
-- There is no login yet: "the current admin" is simply the first admin user, so every visitor
-  sees that admin's workspace.
+- The login is only half built: logged-out visitors are sent to `/login`, which does not exist
+  yet, and `getCurrentAdmin` does not read the login yet, so "the current admin" is still the
+  first admin user and every logged-in visitor sees that admin's workspace.
 - `categoriesReducer` in `lib/categories/state.ts` is no longer used by the app, only by its
   tests. The old hand-written `Ticket` type in `lib/types.ts` is only used by `StatusBadge`, for
   the type of a status.
