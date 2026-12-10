@@ -16,6 +16,7 @@ import type * as platforms from "../platforms.js";
 import type * as replies from "../replies.js";
 import type * as seed from "../seed.js";
 import type * as tickets from "../tickets.js";
+import type * as users from "../users.js";
 import type * as workspaces from "../workspaces.js";
 
 import type {
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   replies: typeof replies;
   seed: typeof seed;
   tickets: typeof tickets;
+  users: typeof users;
   workspaces: typeof workspaces;
 }>;
 
@@ -64,4 +66,6 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };
