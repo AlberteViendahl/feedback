@@ -18,13 +18,20 @@ async function submit(email: string) {
 describe("LoginForm", () => {
   beforeEach(() => sendMagicLink.mockReset());
 
-  it("sends a link to the typed email and says where it went", async () => {
+  it("sends a link to the typed email without showing the adress", async () => {
     sendMagicLink.mockResolvedValue({ success: true });
     await submit(" oskar@organicgrowth.dk ");
 
     expect(sendMagicLink).toHaveBeenCalledWith({ email: "oskar@organicgrowth.dk" });
     expect(screen.getByRole("heading", { name: "Tjek din indbakke" })).toBeTruthy();
-    expect(screen.getByText(/oskar@organicgrowth\.dk/)).toBeTruthy();
+    expect(screen.queryByText(/oskar@organicgrowth\.dk/)).toBeNull();
+  });
+
+  it("does not say whether the email belongs to an admin", async () => {
+    sendMagicLink.mockResolvedValue({ success: true });
+    await submit("ukendt@example.com");
+
+    expect(screen.getByText(/kontakt Keep for hjælp/)).toBeTruthy();
   });
 
   it("goes back to the form to use another email", async () => {
