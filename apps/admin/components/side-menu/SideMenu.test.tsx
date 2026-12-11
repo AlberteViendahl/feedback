@@ -67,15 +67,15 @@ describe("SideMenu", () => {
   it("has a settings item near the bottom without a count", () => {
     const nav = renderMenu();
     const items = within(nav).getAllByRole("link");
-    expect(items.at(-2)).toBe(link("Indstillinger"));
+    expect(items.at(-1)).toBe(link("Indstillinger"));
     expect(link("Indstillinger").getAttribute("href")).toBe("/settings");
   });
 
-  it("ends with the user block and the log-out link", () => {
+  it("ends with the user block and the log-out button", () => {
     const nav = renderMenu();
     expect(within(nav).getByText("Hussein")).toBeTruthy();
     expect(within(nav).getByText("Admin · Organic Growth")).toBeTruthy();
-    expect(within(nav).getAllByRole("link").at(-1)).toBe(link("Log ud"));
+    expect(within(nav).getByRole("button", { name: "Log ud" })).toBeTruthy();
   });
 
   it.each([

@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { getAdminTicket } from "./lib/adminTicket";
 import { getCurrentAdmin } from "./lib/currentAdmin";
 
 export const getAll = query({
@@ -85,6 +86,7 @@ export const markRead = mutation({ // We create a function for marking tickets a
   args: { id: v.id("tickets"), isRead: v.boolean() },
   handler: async (ctx, args) => {
     const { id } = args; // We get the id from args
+    await getAdminTicket(ctx, id); // Only the logged-in admin's own tickets
     await ctx.db.patch("tickets", id, { isRead: args.isRead }); // We set the isRead to the argument that we send in the actual component
   }
 })
@@ -93,8 +95,7 @@ export const markRead = mutation({ // We create a function for marking tickets a
 export const createIssue = mutation({
   args: { id: v.id("tickets") },
   handler: async (ctx, args) => {
-    const ticket = await ctx.db.get("tickets", args.id);
-    if (!ticket) throw new Error("Unknown ticket");
+    const { ticket } = await getAdminTicket(ctx, args.id); // Only the logged-in admin's own tickets
     if (ticket.githubIssueCreated) throw new Error("An issue already exists for this ticket");
 
     await ctx.db.patch("tickets", args.id, {

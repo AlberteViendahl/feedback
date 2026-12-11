@@ -78,13 +78,20 @@ export default defineSchema({
         name: v.string(),
     }),
 
+    // Login identities for Convex Auth. Empty on purpose: the email lives in the auth email component.
+    users: defineTable({}),
+
     adminUsers: defineTable({
         // Convex handles _id automatically,
         // Convex handles _creationtime automatically,
         name: v.string(),
         role: v.string(),
-        workspaceId: v.id("workspaces")
-    }),
+        workspaceId: v.id("workspaces"),
+        email: v.string(), // Lowercase. The invite: only this address may log in as this admin.
+        userId: v.optional(v.id("users")), // The login, set the first time they log in.
+    })
+        .index("by_email", ["email"])
+        .index("by_userId", ["userId"]),
 
     tickets: defineTable({
         // Convex handles _id automatically,

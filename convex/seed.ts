@@ -28,7 +28,7 @@ export const seedDatabase = internalMutation({
             return { seeded: false, reason: "Admin users already exist" }
         }
         const sampleAdminUsers = [
-            { workspaceId: workspaceIds[0], name: "Oskar", role: "admin" },
+            { workspaceId: workspaceIds[0], name: "Oskar", role: "admin", email: "oskar.heming.jenssen@gmail.com" },
         ];
 
         const adminUserIds = [];
