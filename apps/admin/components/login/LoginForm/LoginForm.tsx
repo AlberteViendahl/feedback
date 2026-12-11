@@ -36,8 +36,7 @@ export function LoginForm() {
       <div className="card message-card">
         <h1 className="text-display">Tjek din indbakke</h1>
         <p className="text-subtitle">
-          Vi har sendt et login-link til {sentTo}. Linket virker i 10 minutter og kun i denne
-          browser.
+          Fik du ingen mail? Tjek at du skrev den rigtige e-mail, eller kontakt Keep for hjælp.
         </p>
         <button type="button" className="button" onClick={() => setSentTo(null)}>
           Brug en anden e-mail

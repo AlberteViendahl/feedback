@@ -809,7 +809,7 @@ flowchart TD
   LoginForm["LoginForm<br/>email, sentTo, error: useState"]:::component
   SignInWithLink["SignInWithLink<br/>code from useSearchParams"]:::component
   Secret[("browser secret<br/>localStorage")]
-  LoginForm -. "useSendEmailMagicLink → auth.sendEmailMagicLink({ email })<br/>emails the link through Resend" .-> Convex
+  LoginForm -. "useSendEmailMagicLink → auth.sendEmailMagicLink({ email })<br/>emails the link through Resend, only to an invited address" .-> Convex
   LoginForm -. "browser secret from the answer" .-> Secret
   Secret -- "browser secret" --> SignInWithLink
   SignInWithLink -. "useSignInWithEmailMagicLink: code + browser secret" .-> SignIn
@@ -903,7 +903,9 @@ the login is valid and renews a token that is about to expire. `ConvexAuthNextjs
 hands the access token to the browser's Convex client, which sends it with every query and
 mutation; the cookies are marked `Secure` only in production builds.
 
-Only invited addresses can log in. An invite is an `adminUsers` row with the person's `email`
+Only invited addresses can log in, and only they get a sign-in email: `auth.sendEmailMagicLink`
+looks the address up in `adminUsers` first and, for anyone else, sends nothing but gives the same
+answer, so the login form does not reveal who is an admin. An invite is an `adminUsers` row with the person's `email`
 (lowercase), created by the owners; the login itself is a row in `users`, the table Convex Auth
 owns. On the first sign-in, Convex Auth calls `users.createUser`, which inserts an empty `users`
 row, and then, on every sign-in, `users.onSignIn`. That one looks up the login's email
