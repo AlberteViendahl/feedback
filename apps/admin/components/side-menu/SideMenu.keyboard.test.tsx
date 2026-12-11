@@ -3,13 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { SideMenu } from "./SideMenu";
 
-// FR-014 / SC-006: every menu item and the log-out link is reachable with Tab, in visual order.
-// Native links handle Enter themselves.
+// FR-014 / SC-006: every menu item and the log-out button is reachable with Tab, in visual order.
+// Native links and buttons handle Enter themselves.
 
 // The workspace (Organic Growth) and admin (Hussein) come from the test fixtures.
 
 describe("SideMenu – keyboard only", () => {
-  it("reaches every item and the log-out link with Tab, in order", async () => {
+  it("reaches every item and the log-out button with Tab, in order", async () => {
     render(
       <SideMenu activeHref="/" />,
     );
@@ -20,7 +20,6 @@ describe("SideMenu – keyboard only", () => {
       [/GEOtracking/, "/platforms/geotracking"],
       [/SimpleSERP/, "/platforms/simpleserp"],
       ["Indstillinger", "/settings"],
-      ["Log ud", "/logged-out"],
     ];
 
     for (const [name, href] of expected) {
@@ -30,5 +29,7 @@ describe("SideMenu – keyboard only", () => {
       expect(focused.tagName).toBe("A");
       expect(focused.getAttribute("href")).toBe(href);
     }
+    await userEvent.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Log ud" }));
   });
 });

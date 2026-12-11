@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Icon } from "@/components/Icons/Icon";
 import { UserAvatar } from "@/components/UserAvatar/UserAvatar";
+import { signOut } from "@/lib/auth/sign-out";
 import type { AdminUser } from "@/lib/types";
 
 type UserBlockProps = {
@@ -18,10 +18,9 @@ export function UserBlock({ user, workspaceName }: UserBlockProps) {
           {user.role} · {workspaceName}
         </p>
       </div>
-      {/* Simulated log-out: leaving the (admin) area discards the session (spec 002 FR-013). */}
-      <Link href="/logged-out" className="user-block__logout" aria-label="Log ud">
+      <button type="button" className="user-block__logout" aria-label="Log ud" onClick={signOut}>
         <Icon name="logout" />
-      </Link>
+      </button>
     </div>
   );
 }

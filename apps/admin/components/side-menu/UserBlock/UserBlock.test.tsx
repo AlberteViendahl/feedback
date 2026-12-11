@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { signOut } from "@/lib/auth/sign-out";
 import { UserBlock } from "./UserBlock";
+
+vi.mock("@/lib/auth/sign-out", () => ({ signOut: vi.fn() }));
 
 const user = { _id: "u", name: "hussein", role: "Admin", workspaceId: "ws" };
 
@@ -17,8 +21,9 @@ describe("UserBlock", () => {
     expect(screen.getByText("H")).toBeTruthy();
   });
 
-  it("logs out with one link labelled Log ud", () => {
+  it("logs out with the button labelled Log ud", async () => {
     render(<UserBlock user={user} workspaceName="Organic Growth" />);
-    expect(screen.getByRole("link", { name: "Log ud" }).getAttribute("href")).toBe("/logged-out");
+    await userEvent.click(screen.getByRole("button", { name: "Log ud" }));
+    expect(signOut).toHaveBeenCalledOnce();
   });
 });

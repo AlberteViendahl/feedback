@@ -631,6 +631,7 @@ flowchart TD
   Database -- "is the login valid?" --> Login
   LoginPage -. "email: send me a link" .-> Database
   LinkPage -. "code from the link: log me in, if invited" .-> Database
+  Menu -. "log out" .-> Database
   Database -- "user's name" --> Frame
   Database -- "platform names" --> Menu
   Database -- "platform names" --> Inbox
@@ -661,7 +662,8 @@ login check asks the database whether the visitor's login is still valid. To log
 page sends the email to the database, which emails a link; the page the link opens sends its code
 back, and the database logs the visitor in, but only if an admin user with that email exists: the
 owners invite someone by adding an admin user with their email. Each admin then sees only their
-own workspace.
+own workspace. The menu's log-out button ends the login in the database and opens the logged-out
+page.
 
 <details>
 <summary>Level 2</summary>
@@ -687,6 +689,7 @@ flowchart TD
   SignInWithLink["SignInWithLink"]:::component
   LoginForm -. "convex" .-> Convex
   SignInWithLink -. "auth" .-> AuthRoutes
+  SideMenu -. "auth: log out" .-> AuthRoutes
   AdminLayout -- "props" --> AppShell
   Convex -- "convex" --> AppShell
   Convex -- "convex" --> SideMenu
@@ -743,6 +746,9 @@ flowchart TD
   SignInWithLink["SignInWithLink"]:::component
   LoginForm -. "auth: useSendEmailMagicLink → sendEmailMagicLink" .-> Convex
   SignInWithLink -. "auth: useSignInWithEmailMagicLink" .-> AuthRoutes
+  UserBlock["UserBlock"]:::component
+  SideMenu -- "props: user, workspaceName" --> UserBlock
+  UserBlock -. "auth: signOut() → POST /auth/signout" .-> AuthRoutes
   AdminLayout -- "props: menu, children" --> AppShell
   Convex -- "convex: useCurrentAdmin" --> AppShell
   AppShell -- "props: userName" --> TopBar
@@ -840,6 +846,7 @@ flowchart TD
   PlatformInbox -- "props: platformId<br/>Inbox keeps only that platform's tickets" --> Inbox
   SideMenu -- "props: href, label, count, isActive" --> NavItem
   SideMenu -- "props: user, workspaceName" --> UserBlock
+  UserBlock -. "Log ud: signOut() (lib/auth/sign-out.ts)<br/>POST, then a full page load of /logged-out" .-> SignOut
 
   Convex -- "convex: useTickets → tickets.getAll<br/>tickets with sender, attachments, replies" --> Inbox
   Inbox -- "props: search" --> SearchBar
@@ -889,7 +896,9 @@ that is `httpOnly`, so browser JavaScript cannot read it. Only the Next.js serve
 refresh token, through the three routes in `app/auth/`, which `lib/serverAuth.ts` sets up with
 `setupConvexAuthServer`: `/auth/signin` passes a sign-in to Convex (only
 `signInWithEmailMagicLink` is allowed) and sets the cookies, `/auth/refresh` renews them and
-`/auth/signout` clears them. `proxy.ts` reads the cookies before each page, asks Convex whether
+`/auth/signout` clears them. The menu's "Log ud" button (`UserBlock`) calls `signOut()`
+(`lib/auth/sign-out.ts`), which posts to `/auth/signout` and then loads `/logged-out` as a full
+page, so the browser's Convex client drops the old login too. `proxy.ts` reads the cookies before each page, asks Convex whether
 the login is valid and renews a token that is about to expire. `ConvexAuthNextjsServerProvider`
 hands the access token to the browser's Convex client, which sends it with every query and
 mutation; the cookies are marked `Secure` only in production builds.
