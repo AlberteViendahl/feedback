@@ -71,7 +71,7 @@ export function LoginForm() {
           </p>
         )}
       </div>
-      <button type="submit" className="button button--primary" disabled={pending}>
+      <button type="submit" className="button button--primary w-full justify-center" disabled={pending}>
         Send login-link
       </button>
     </form>
