@@ -24,7 +24,8 @@ export function LoginForm() {
       return;
     }
     const userError = result.userError;
-    if (userError.error === "INVALID_EMAIL") setError("Skriv en gyldig e-mailadresse.");
+    if (userError.error === "INVALID_EMAIL")
+      setError("Skriv en gyldig e-mailadresse.");
     else if (userError.error === "RATE_LIMITED") {
       const minutes = Math.ceil(userError.retryAfterMs / 60_000);
       setError(`Du har bedt om for mange links. Prøv igen om ${minutes} min.`);
@@ -36,9 +37,14 @@ export function LoginForm() {
       <div className="card message-card">
         <h1 className="text-display">Tjek din indbakke</h1>
         <p className="text-subtitle">
-          Fik du ingen mail? Tjek at du skrev den rigtige e-mail, eller kontakt Keep for hjælp.
+          Fik du ingen mail? Tjek at du skrev den rigtige e-mail, eller kontakt
+          Keep for hjælp.
         </p>
-        <button type="button" className="button" onClick={() => setSentTo(null)}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => setSentTo(null)}
+        >
           Brug en anden e-mail
         </button>
       </div>
@@ -70,7 +76,11 @@ export function LoginForm() {
           </p>
         )}
       </div>
-      <button type="submit" className="button button--primary w-full justify-center" disabled={pending}>
+      <button
+        type="submit"
+        className="button button--primary w-full justify-center"
+        disabled={pending}
+      >
         Send login-link
       </button>
     </form>
